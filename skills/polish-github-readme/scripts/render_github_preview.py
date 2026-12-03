@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Render a GitHub-fidelity dual-theme (Light + Dark) HTML preview for any README.md.
+"""Render a constrained local Light/Dark HTML preview for trusted README files.
 
 Zero external dependencies (Python 3.10+ stdlib only).
-Features:
-  - Authentic GitHub .markdown-body layout (896px desktop column, responsive mobile)
-  - Responds natively to `prefers-color-scheme: dark` (#0d1117) and `light` (#ffffff)
-    so `chrome-devtools emulate --colorScheme dark|light` switches themes immediately
-  - Mounts an off-screen 900px `#__polish_svg_stage` containing inline DOM copies of all
-    referenced local SVGs so `devtools_qa_probe.js` can measure exact Chrome `getBBox()`
-    and `getBoundingClientRect()` geometry over `file://` with zero CORS issues
+
+Scope & Security Notes:
+  - Intended for **trusted** local repositories only. Do not open untrusted
+    third-party READMEs in a local browser preview without review.
+  - Rejects local asset references that escape the README's directory tree.
+  - Strips active content (<script>, <foreignObject>, inline on* handlers,
+    javascript: URIs) before writing preview HTML or mounting SVGs in the
+    900px inspection stage.
+  - This is a lightweight media & layout preview (not a full GFM parser:
+    nested lists, footnotes, Mermaid rendering, and complex HTML tables
+    should be verified on live GitHub).
 """
 
 from __future__ import annotations
@@ -28,24 +32,76 @@ RAW_HTML_BLOCK_PREFIXES = (
 
 LOCAL_SRC_RE = re.compile(r'(<(?:img|video)\b[^>]*\bsrc=)(["\'])([^"\']+)\2', re.I)
 LOCAL_SRCSET_RE = re.compile(r'(<source\b[^>]*\bsrcset=)(["\'])([^"\']+)\2', re.I)
-ALERT_HEADER_RE = re.compile(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$", re.I)
 MD_IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+[^)]*)?\)")
 MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-INLINE_CODE_RE = re.compile(r"`([^`]+)`")
+INLINE_CODE_RE = re.compile(r"(`+)((?:[^`]|(?!(?<!`)\1(?!`))`)+?)\1")
 BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 ITALIC_RE = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+ALERT_HEADER_RE = re.compile(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$", re.I)
+
+# Active-content sanitization patterns for local preview hygiene
+SCRIPT_BLOCK_RE = re.compile(r"<(?:script|foreignObject)\b[^>]*>[\s\S]*?</(?:script|foreignObject)>", re.I)
+SCRIPT_SELF_RE = re.compile(r"<(?:script|foreignObject)\b[^>]*/?>", re.I)
+EVENT_ATTR_RE = re.compile(r"\s+on[a-z]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
+JS_URI_RE = re.compile(r"(href|src|srcset)\s*=\s*([\"'])\s*javascript:[^\"']*\2", re.I)
+
+
+def sanitize_fragment(fragment: str) -> str:
+    fragment = SCRIPT_BLOCK_RE.sub("", fragment)
+    fragment = SCRIPT_SELF_RE.sub("", fragment)
+    fragment = EVENT_ATTR_RE.sub("", fragment)
+    fragment = JS_URI_RE.sub(r'\1=\2#\2', fragment)
+    return fragment
 
 
 def resolve_local_file(src: str, base: Path) -> Path | None:
+    """Resolve local file strictly within `base` (prevents ../ traversal)."""
     if not src or src.startswith(("http://", "https://", "data:", "#")):
         return None
-    clean = src.split("#", 1)[0].split("?", 1)[0]
-    p = (base / clean).resolve()
-    return p if p.is_file() else None
+    clean = src.split("#", 1)[0].split("?", 1)[0].strip("<>")
+    if not clean:
+        return None
+    resolved = (base / clean).resolve()
+    try:
+        resolved.relative_to(base.resolve())
+    except ValueError:
+        return None
+    return resolved if resolved.is_file() else None
+
+
+def split_table_row(row_line: str) -> list[str]:
+    """Split a Markdown table row on unescaped pipes outside backticks."""
+    s = row_line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    cells: list[str] = []
+    buf: list[str] = []
+    in_code = False
+    escaped = False
+    for ch in s:
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            continue
+        if ch == "\\":
+            escaped = True
+            continue
+        if ch == "`":
+            in_code = not in_code
+            buf.append(ch)
+            continue
+        if ch == "|" and not in_code:
+            cells.append("".join(buf).strip())
+            buf = []
+            continue
+        buf.append(ch)
+    cells.append("".join(buf).strip())
+    return cells
 
 
 def render_inline(text: str, base: Path, seen_svgs: list[tuple[str, Path]]) -> str:
-    # Preserve inline HTML tags selectively while escaping plain text
     placeholders: dict[str, str] = {}
 
     def stash(val: str) -> str:
@@ -53,9 +109,12 @@ def render_inline(text: str, base: Path, seen_svgs: list[tuple[str, Path]]) -> s
         placeholders[key] = val
         return key
 
-    # Inline code first so markdown inside backticks stays literal
+    # Preserve safe inline comments stripped cleanly
+    text = re.sub(r"<!--[\s\S]*?-->", "", text)
+
+    # Inline code first so characters inside backticks are escaped and never parsed
     def repl_code(m: re.Match[str]) -> str:
-        return stash(f"<code>{html.escape(m.group(1))}</code>")
+        return stash(f"<code>{html.escape(m.group(2))}</code>")
 
     text = INLINE_CODE_RE.sub(repl_code, text)
 
@@ -73,22 +132,25 @@ def render_inline(text: str, base: Path, seen_svgs: list[tuple[str, Path]]) -> s
     # Markdown links
     def repl_link(m: re.Match[str]) -> str:
         label, href = m.group(1), m.group(2)
-        return stash(f'<a href="{html.escape(href)}">{label}</a>')
+        safe_href = "#" if href.strip().lower().startswith("javascript:") else href
+        return stash(f'<a href="{html.escape(safe_href)}">{html.escape(label)}</a>')
 
     text = MD_LINK_RE.sub(repl_link, text)
 
-    # Bold & italic
+    # Escape remaining raw characters before bold/italic formatting
+    text = html.escape(text)
     text = BOLD_RE.sub(r"<strong>\1</strong>", text)
     text = ITALIC_RE.sub(r"<em>\1</em>", text)
 
-    # Restore stashed code/links/images (repeat once in case bold wrapped link)
     for _ in range(2):
         for k, v in placeholders.items():
             text = text.replace(k, v)
     return text
 
 
-def rewrite_html_imgs(line: str, base: Path, seen_svgs: list[tuple[str, Path]]) -> str:
+def rewrite_html_media(line: str, base: Path, seen_svgs: list[tuple[str, Path]]) -> str:
+    line = sanitize_fragment(line)
+
     def repl(m: re.Match[str]) -> str:
         prefix, quote, src = m.group(1), m.group(2), m.group(3)
         target = resolve_local_file(src, base)
@@ -117,23 +179,29 @@ def markdown_to_html(md_text: str, base: Path) -> tuple[str, list[tuple[str, Pat
             i += 1
             continue
 
-        # Fenced code block
-        if stripped.startswith(("```", "~~~")):
-            fence = stripped[:3]
-            lang = stripped[3:].strip()
+        # Fenced code block (matches exact closing fence length)
+        fm = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
+        if fm:
+            marker = fm.group(1)
+            fchar = marker[0]
+            flen = len(marker)
+            lang = fm.group(2).strip()
             code_lines: list[str] = []
             i += 1
-            while i < n and not lines[i].lstrip().startswith(fence):
+            while i < n:
+                cm = re.match(r"^\s*(`{3,}|~{3,})\s*$", lines[i])
+                if cm and cm.group(1)[0] == fchar and len(cm.group(1)) >= flen:
+                    i += 1
+                    break
                 code_lines.append(lines[i])
                 i += 1
-            i += 1
             cls = f' class="language-{html.escape(lang)}"' if lang else ""
             out.append(f"<pre><code{cls}>{html.escape(chr(10).join(code_lines))}</code></pre>")
             continue
 
-        # Raw HTML lines / blocks (preserve GitHub alignment & details blocks)
+        # Raw HTML block lines (sanitized)
         if stripped.lower().startswith(RAW_HTML_BLOCK_PREFIXES):
-            out.append(rewrite_html_imgs(line, base, seen_svgs))
+            out.append(rewrite_html_media(line, base, seen_svgs))
             i += 1
             continue
 
@@ -155,11 +223,11 @@ def markdown_to_html(md_text: str, base: Path) -> tuple[str, list[tuple[str, Pat
 
         # Markdown Table
         if "|" in stripped and i + 1 < n and re.match(r"^\|?[\s:\-|]+\|[\s:\-|]*$", lines[i + 1].strip()):
-            headers = [c.strip() for c in stripped.strip("|").split("|")]
+            headers = split_table_row(stripped)
             i += 2
             rows: list[list[str]] = []
             while i < n and "|" in lines[i] and lines[i].strip():
-                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                rows.append(split_table_row(lines[i]))
                 i += 1
             thead = "".join(f"<th>{render_inline(h, base, seen_svgs)}</th>" for h in headers)
             tbody_rows = []
@@ -202,10 +270,7 @@ def markdown_to_html(md_text: str, base: Path) -> tuple[str, list[tuple[str, Pat
                     items.append(lm.group(1))
                     i += 1
                 elif lines[i].startswith(("  ", "\t")) and items and s:
-                    if s.startswith(">"):
-                        items[-1] += "<br>" + s.lstrip(">").strip()
-                    else:
-                        items[-1] += " " + s
+                    items[-1] += " " + s.lstrip(">").strip()
                     i += 1
                 else:
                     break
@@ -244,15 +309,15 @@ def build_svg_stage(svgs: list[tuple[str, Path]]) -> str:
     blocks: list[str] = []
     for src, path in svgs:
         raw_svg = path.read_text(encoding="utf-8")
-        # Strip XML declaration if present
         raw_svg = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", raw_svg)
+        raw_svg = sanitize_fragment(raw_svg)
         blocks.append(
             f'<div class="polish-svg-slot" data-src="{html.escape(src)}">{raw_svg}</div>'
         )
     return "\n".join(blocks)
 
 
-GITHUB_CSS = """
+PREVIEW_CSS = """
 :root {
   color-scheme: light dark;
   --bg: #ffffff;
@@ -390,7 +455,9 @@ body {
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build a dual-theme GitHub HTML preview for a README.")
+    parser = argparse.ArgumentParser(
+        description="Build a constrained local Light/Dark HTML preview for trusted README files."
+    )
     parser.add_argument("readme", help="Path to README.md")
     parser.add_argument("--out", required=True, help="Output HTML path")
     args = parser.parse_args()
@@ -409,8 +476,8 @@ def main() -> int:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>GitHub README Preview — {html.escape(readme_path.name)}</title>
-  <style>{GITHUB_CSS}</style>
+  <title>Local README Preview — {html.escape(readme_path.name)}</title>
+  <style>{PREVIEW_CSS}</style>
 </head>
 <body>
   <article class="markdown-body">

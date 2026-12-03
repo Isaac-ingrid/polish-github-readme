@@ -2,26 +2,26 @@
      width="1200" height="400" viewBox="0 0 1200 400"
      role="img" aria-labelledby="pgr-hero-zh-light-title pgr-hero-zh-light-desc">
   <title id="pgr-hero-zh-light-title">polish-github-readme — 资深工程师级 README 文案打磨、项目原生视觉与 Chrome DevTools 闭环质检</title>
-  <desc id="pgr-hero-zh-light-desc">瑞士极简黑白与陶土朱砂亮色版 Hero：左侧在暖白棉纸上呈现克制的炭墨排版与四种模式，右侧是一张带朱砂四角选中锚点的纯白校样纸，展示红线文案精修与 Chrome DevTools 自动几何质检。</desc>
+  <desc id="pgr-hero-zh-light-desc">polish-github-readme 瑞士极简风格封面图：左侧呈现克制排版与四种工作模式，右侧校样卡展示红线文案精修、SVG 900px 舞台质检与双主题零漂移校验。</desc>
 
-  <!-- Warm Swiss archival paper canvas -->
+  <!-- Canvas frame -->
   <rect x="1" y="1" width="1198" height="398" rx="22" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1.5"/>
 
-  <!-- Subtle architectural top & bottom hairlines on left column -->
+  <!-- Architectural top & bottom hairlines on left column -->
   <line x1="56" y1="74" x2="552" y2="74" stroke="#E6E3DC" stroke-width="1"/>
   <line x1="56" y1="306" x2="552" y2="306" stroke="#E6E3DC" stroke-width="1"/>
 
   <!-- Left: Swiss Editorial Typography -->
   <g id="hero-copy" transform="translate(56 44)">
-    <text x="0" y="12" fill="#57554E" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" letter-spacing="1.2">文案精修 · 原生视觉 · CHROME DEVTOOLS 质检</text>
+    <text x="0" y="12" data-theme-role="accent-text" fill="#57554E" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" letter-spacing="1.2">文案精修 · 原生视觉 · CHROME DEVTOOLS 质检</text>
 
     <text x="0" y="96" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="48" font-weight="750" letter-spacing="-1.4">polish-github-readme</text>
 
     <text x="0" y="152" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="600">不止做视觉卡片：重构工程表达、</text>
     <text x="0" y="188" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="600">打造原生配图，并用真浏览器闭环验收。</text>
 
-    <text x="0" y="234" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">剔除 AI 腔与空洞口号，结合 chrome-devtools-mcp</text>
-    <text x="0" y="262" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">自动校验 SVG 越界、字号与 GitHub 亮/暗双模式。</text>
+    <text x="0" y="234" fill="#62605A" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">剔除 AI 腔与空洞口号，结合 chrome-devtools-mcp</text>
+    <text x="0" y="262" fill="#62605A" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">自动探测 SVG 越界、对比度与本地亮/暗双模式。</text>
 
     <!-- Restrained monochrome mode strip -->
     <g transform="translate(0 282)">
@@ -31,27 +31,27 @@
     </g>
   </g>
 
-  <!-- Right: Single Elevated Pure-White Proof Sheet -->
+  <!-- Right: Single Elevated Proof Sheet -->
   <g id="hero-proof" transform="translate(596 34)">
-    <rect x="0" y="0" width="550" height="332" rx="16" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-    <!-- Carbon DevTools selection corner reticles -->
-    <rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
-    <rect x="546" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
-    <rect x="-4" y="328" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
-    <rect x="546" y="328" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="0" y="0" width="550" height="332" rx="16" data-theme-role="focal-card" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+    <!-- DevTools selection corner reticles -->
+    <rect x="-4" y="-4" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="546" y="-4" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="-4" y="328" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="546" y="328" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
 
     <!-- Sheet header -->
-    <text x="26" y="34" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">校样修订 · 实时质检</text>
-    <rect x="434" y="14" width="92" height="28" rx="14" fill="#141413"/>
-    <text x="480" y="33" text-anchor="middle" fill="#F8F7F4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">PASS</text>
+    <text x="26" y="34" fill="#62605A" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">校样修订 · 本地质检</text>
+    <rect x="424" y="14" width="102" height="28" rx="14" fill="#141413"/>
+    <text x="475" y="33" text-anchor="middle" fill="#F8F7F4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">QA GATE</text>
     <line x1="0" y1="54" x2="550" y2="54" stroke="#ECEAE3" stroke-width="1"/>
 
     <!-- Section A: Editorial Redline Diff -->
-    <text x="26" y="84" fill="#6B6963" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16">01  文案去噪与表达升级</text>
+    <text x="26" y="84" fill="#62605A" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16">01  文案去噪与表达升级</text>
 
     <rect x="26" y="98" width="498" height="44" rx="6" fill="#FDF2F0"/>
     <rect x="26" y="98" width="4" height="44" rx="2" fill="#C24934"/>
-    <text x="44" y="126" fill="#C24934" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">-</text>
+    <text x="44" y="126" fill="#A43B28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">-</text>
     <text x="64" y="126" fill="#8C3323" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">一站式赋能开发者，丝滑重塑下一代体验。</text>
 
     <rect x="26" y="150" width="498" height="44" rx="6" fill="#F3F2EE"/>
@@ -59,16 +59,16 @@
     <text x="44" y="178" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">+</text>
     <text x="64" y="178" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">单文件 SQLite 持久化 · 纯出站免开端口。</text>
 
-    <!-- Single clean hairline divider -->
+    <!-- Single hairline divider -->
     <line x1="26" y1="214" x2="524" y2="214" stroke="#ECEAE3" stroke-width="1"/>
 
     <!-- Section B: Chrome DevTools Telemetry -->
-    <text x="26" y="242" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">02  CHROME DEVTOOLS 实时质检</text>
+    <text x="26" y="242" fill="#62605A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">02  CHROME DEVTOOLS 实时质检</text>
 
-    <text x="26" y="276" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">SVG 文字边界与重叠检测</text>
+    <text x="26" y="276" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">SVG 900px 舞台质检</text>
     <text x="524" y="276" text-anchor="end" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">0 越界 · 0 重叠</text>
 
-    <text x="26" y="308" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">GitHub 亮/暗双主题渲染</text>
-    <text x="524" y="308" text-anchor="end" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">900px / 360px 通过</text>
+    <text x="26" y="308" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">双主题 SVG 一致性</text>
+    <text x="524" y="308" text-anchor="end" data-theme-role="accent-text" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">0 漂移 (--check)</text>
   </g>
 </svg>

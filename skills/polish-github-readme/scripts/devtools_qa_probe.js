@@ -1,43 +1,79 @@
 /**
  * Live Chrome DevTools QA Probe for polish-github-readme.
  *
- * Run via CLI:
- *   chrome-devtools evaluate_script --pageId 1 --sourcePath devtools_qa_probe.js --format script
+ * Run via `scripts/run_qa.py`, MCP `evaluate_script`, or your installed
+ * `chrome-devtools` CLI (check `chrome-devtools evaluate_script --help`).
  *
- * Or pass the inner function to MCP `evaluate_script` (or run via `scripts/run_qa.py`).
- *
- * Inspects:
- *   1. Page horizontal overflow & above-the-fold clarity
- *   2. Every rendered <img> in `.markdown-body` (broken images, zero dimensions, missing alt)
- *   3. Every SVG mounted in `#__polish_svg_stage` (at exact 900px GitHub column width):
- *      - Text clipped outside SVG viewBox
- *      - Text overflowing or kissing the border of its enclosing card <rect>
- *      - Pairwise overlapping <text> bounding boxes
- *      - Rendered CSS font sizes below 12px (hard issue) or 13.5px (advisory)
- *      - WCAG 2.1 contrast ratio of every <text> against its hosting background <rect>
+ * Honest measurement contract:
+ *   - Page-level checks run at the ACTUAL browser viewport (`window.innerWidth x window.innerHeight`)
+ *     and report `img.currentSrc` so callers can confirm which `<picture>` variant rendered.
+ *   - SVG geometry & WCAG 2.1 contrast checks run on `#__polish_svg_stage` (a fixed 900px sample
+ *     stage). If the stage is absent (e.g., on live github.com), `svgAuditStatus` is explicitly
+ *     `"unmeasured_no_stage"` rather than silently passing.
+ *   - WCAG 2.1 AA thresholds use exact CSS pixels (not pt):
+ *       large text: >= 24px regular OR (>= 18.67px AND font-weight >= 700) -> 3.0:1
+ *       regular text -> 4.5:1 (evaluated on unrounded contrast ratios).
+ *   - Gradients, semi-transparent fills/ancestors (effective opacity < 0.99), multi-<tspan>
+ *     nodes, or unknown backgrounds are counted in `unmeasuredContrast` rather than assumed safe.
  */
 (() => {
   const MIN_HARD_PX = 11.5;
   const MIN_BODY_ADVISORY_PX = 13.2;
 
-  function parseCssColor(raw) {
-    if (!raw || raw === "none" || raw === "transparent" || raw.startsWith("url(")) return null;
-    const hex = raw.trim();
-    if (hex.startsWith("#")) {
-      const h = hex.slice(1);
+  function parseSolidRgb(raw) {
+    if (!raw) return { kind: "none" };
+    const s = raw.trim().toLowerCase();
+    if (s === "none" || s === "transparent") return { kind: "none" };
+    if (s.startsWith("url(")) return { kind: "gradient_or_pattern" };
+    if (s.startsWith("#")) {
+      const h = s.slice(1);
       if (h.length === 3) {
-        return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+        return {
+          kind: "solid",
+          rgb: [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)],
+          alpha: 1,
+        };
       }
-      if (h.length >= 6) {
-        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      if (h.length === 6) {
+        return {
+          kind: "solid",
+          rgb: [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)],
+          alpha: 1,
+        };
+      }
+      if (h.length === 8) {
+        return {
+          kind: "solid",
+          rgb: [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)],
+          alpha: parseInt(h.slice(6, 8), 16) / 255,
+        };
       }
     }
-    const rgb = hex.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    const rgb = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
     if (rgb) {
-      if (rgb[4] !== undefined && parseFloat(rgb[4]) < 0.1) return null;
-      return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+      const alpha = rgb[4] !== undefined ? parseFloat(rgb[4]) : 1;
+      if (alpha < 0.01) return { kind: "none" };
+      return {
+        kind: "solid",
+        rgb: [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])],
+        alpha,
+      };
     }
-    return null;
+    return { kind: "unknown" };
+  }
+
+  function effectiveOpacity(el, stopAt) {
+    let op = 1;
+    let cur = el;
+    while (cur && cur !== stopAt && cur.nodeType === 1) {
+      const cs = getComputedStyle(cur);
+      const val = parseFloat(cs.opacity);
+      if (!Number.isNaN(val)) op *= val;
+      cur = cur.parentElement;
+    }
+    const fillOp = parseFloat(getComputedStyle(el).fillOpacity);
+    if (!Number.isNaN(fillOp)) op *= fillOp;
+    return op;
   }
 
   function luminance([r, g, b]) {
@@ -66,32 +102,51 @@
   const root = document.querySelector(".markdown-body") || document.body;
   const images = Array.from(root.querySelectorAll("img")).map((img) => {
     const r = img.getBoundingClientRect();
-    const broken = !img.complete || img.naturalWidth === 0 || r.width === 0;
+    const cs = getComputedStyle(img);
+    const hidden = cs.display === "none" || cs.visibility === "hidden";
+    const broken = !hidden && (!img.complete || img.naturalWidth === 0 || r.width === 0);
+    const inFold = !hidden && !broken && r.bottom > 0 && r.top < viewport.height;
     return {
-      src: img.getAttribute("src"),
+      src: img.getAttribute("src") || "",
+      currentSrc: img.currentSrc || img.getAttribute("src") || "",
       alt: img.getAttribute("alt") || "",
       naturalWidth: img.naturalWidth,
       naturalHeight: img.naturalHeight,
       renderedWidth: Math.round(r.width),
       renderedHeight: Math.round(r.height),
+      hidden,
       broken,
+      inFold,
       missingAlt: !(img.getAttribute("alt") || "").trim(),
     };
   });
 
-  // 2. Above-the-fold check (first 800px)
+  // 2. Above-the-fold intersection check
   const firstHeroOrH1 = root.querySelector("h1, img");
+  const firstRect = firstHeroOrH1 ? firstHeroOrH1.getBoundingClientRect() : null;
   const aboveTheFold = {
-    hasLeadVisualOrH1: Boolean(firstHeroOrH1 && firstHeroOrH1.getBoundingClientRect().top < 800),
-    visibleImagesInFold: images.filter((i) => !i.broken).length,
+    hasLeadVisualOrH1: Boolean(firstRect && firstRect.bottom > 0 && firstRect.top < viewport.height),
+    visibleImagesInFold: images.filter((i) => i.inFold).length,
   };
 
-  // 3. Real Chrome SVG geometry + WCAG contrast audit on 900px stage
-  const stageSlots = Array.from(document.querySelectorAll("#__polish_svg_stage .polish-svg-slot"));
+  // 3. SVG geometry + WCAG 2.1 AA contrast audit on the 900px QA stage
+  const stageEl = document.getElementById("__polish_svg_stage");
+  const stageSlots = stageEl ? Array.from(stageEl.querySelectorAll(".polish-svg-slot")) : [];
+  const stagePresent = Boolean(stageEl && stageSlots.length > 0);
+
   const svgs = stageSlots.map((slot) => {
     const src = slot.getAttribute("data-src") || "inline.svg";
     const svg = slot.querySelector("svg");
-    if (!svg) return { src, errors: ["SVG element missing in QA stage"], advisories: [] };
+    if (!svg) {
+      return {
+        src,
+        stageWidthPx: 900,
+        errors: ["SVG element missing in 900px QA stage"],
+        advisories: [],
+        measuredContrastCount: 0,
+        unmeasuredContrast: [],
+      };
+    }
 
     const svgRect = svg.getBoundingClientRect();
     const vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
@@ -100,74 +155,122 @@
 
     const errors = [];
     const advisories = [];
+    const unmeasuredContrast = [];
 
-    const allFilledRects = Array.from(svg.querySelectorAll("rect"))
-      .map((el) => ({
+    // Keep DOM order so reverse scan reflects actual top-most painted background rect
+    const paintRects = Array.from(svg.querySelectorAll("rect")).map((el, idx) => {
+      const cs = getComputedStyle(el);
+      const parsed = parseSolidRgb(cs.fill || el.getAttribute("fill"));
+      const op = effectiveOpacity(el, svg);
+      return {
+        idx,
         el,
         r: el.getBoundingClientRect(),
-        rgb: parseCssColor(el.getAttribute("fill") || getComputedStyle(el).fill),
-      }))
-      .filter(({ r, rgb }) => rgb !== null && r.width >= 20 && r.height >= 16);
+        parsed,
+        effectiveAlpha: parsed.kind === "solid" ? parsed.alpha * op : 0,
+      };
+    });
 
-    const cardRects = allFilledRects.filter(
+    const cardRects = paintRects.filter(
       ({ r }) => r.width >= 60 && r.height >= 24 && r.width < svgRect.width * 0.96
     );
 
-    let minContrast = 21;
+    let minContrast = null;
+    let measuredContrastCount = 0;
     const textBoxes = [];
+
     for (const t of Array.from(svg.querySelectorAll("text"))) {
       const content = (t.textContent || "").trim();
       if (!content) continue;
       const tr = t.getBoundingClientRect();
       if (tr.width === 0 || tr.height === 0) continue;
 
-      const svgFont = parseFloat(t.getAttribute("font-size") || getComputedStyle(t).fontSize || "16");
-      const weight = parseFloat(t.getAttribute("font-weight") || getComputedStyle(t).fontWeight || "400") || 400;
-      const renderedPx = Number((svgFont * scale).toFixed(1));
+      const cs = getComputedStyle(t);
+      const cssFontPx = parseFloat(cs.fontSize);
+      const attrFont = parseFloat(t.getAttribute("font-size") || "16");
+      const renderedPx = !Number.isNaN(cssFontPx) && cssFontPx > 0 ? cssFontPx * scale : attrFont * scale;
+      const weight = parseFloat(cs.fontWeight) || parseFloat(t.getAttribute("font-weight") || "400") || 400;
+
       if (renderedPx < MIN_HARD_PX) {
-        errors.push(`undersized text (${renderedPx}px rendered < ${MIN_HARD_PX}px): "${content.slice(0, 40)}"`);
+        errors.push(`undersized text (${renderedPx.toFixed(1)}px rendered < ${MIN_HARD_PX}px): "${content.slice(0, 40)}"`);
       } else if (renderedPx < MIN_BODY_ADVISORY_PX && content.length > 24) {
-        advisories.push(`small body text (${renderedPx}px rendered): "${content.slice(0, 40)}"`);
+        advisories.push(`small body text (${renderedPx.toFixed(1)}px rendered): "${content.slice(0, 40)}"`);
       }
 
-      // Check SVG canvas clipping
-      if (tr.left < svgRect.left + 2 || tr.right > svgRect.right - 2 || tr.top < svgRect.top + 2 || tr.bottom > svgRect.bottom - 2) {
+      // Check SVG canvas clipping (all 4 edges)
+      if (
+        tr.left < svgRect.left + 2 ||
+        tr.right > svgRect.right - 2 ||
+        tr.top < svgRect.top + 2 ||
+        tr.bottom > svgRect.bottom - 2
+      ) {
         errors.push(`text clipped at SVG canvas edge: "${content.slice(0, 40)}"`);
       }
 
       const cx = (tr.left + tr.right) / 2;
       const cy = (tr.top + tr.bottom) / 2;
 
-      // Container border overflow check
+      // Four-side container overflow check using text center (handles start/middle/end anchors)
       const cardCandidates = cardRects.filter(
-        ({ r }) => cy >= r.top && cy <= r.bottom && tr.left >= r.left - 2 && tr.left <= r.right
+        ({ r }) => cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom
       );
       if (cardCandidates.length > 0) {
         cardCandidates.sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height);
         const host = cardCandidates[0].r;
-        const rightMargin = Number((host.right - tr.right).toFixed(1));
-        if (rightMargin < 2) {
-          errors.push(`text overflows or touches container right border (${rightMargin}px margin): "${content.slice(0, 40)}"`);
+        const margins = {
+          left: tr.left - host.left,
+          right: host.right - tr.right,
+          top: tr.top - host.top,
+          bottom: host.bottom - tr.bottom,
+        };
+        for (const [side, margin] of Object.entries(margins)) {
+          if (margin < 1.5) {
+            errors.push(
+              `text overflows or touches container ${side} edge (${margin.toFixed(1)}px margin): "${content.slice(0, 40)}"`
+            );
+          }
         }
       }
 
-      // WCAG 2.1 contrast check against tightest filled background rect enclosing text center
-      const fgRgb = parseCssColor(t.getAttribute("fill") || getComputedStyle(t).fill);
-      if (fgRgb) {
-        const bgCandidates = allFilledRects.filter(
-          ({ r }) => cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom
-        );
-        if (bgCandidates.length > 0) {
-          bgCandidates.sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height);
-          const ratio = Number(contrastRatio(fgRgb, bgCandidates[0].rgb).toFixed(2));
-          if (ratio < minContrast) minContrast = ratio;
-          const isLarge = renderedPx >= 18 || (renderedPx >= 14 && weight >= 700);
-          const hardFloor = isLarge ? 3.0 : 3.5;
+      // WCAG 2.1 AA contrast check (exact CSS px thresholds, unrounded ratio, honest unmeasured tracking)
+      const hasMultiTspan = t.querySelectorAll("tspan").length > 0;
+      const fgParsed = parseSolidRgb(cs.fill || t.getAttribute("fill"));
+      const fgOp = effectiveOpacity(t, svg);
+      if (hasMultiTspan) {
+        unmeasuredContrast.push({ text: content.slice(0, 36), reason: "contains_tspan" });
+      } else if (fgParsed.kind !== "solid") {
+        unmeasuredContrast.push({ text: content.slice(0, 36), reason: `fg_${fgParsed.kind}` });
+      } else if (fgParsed.alpha * fgOp < 0.99) {
+        unmeasuredContrast.push({ text: content.slice(0, 36), reason: "fg_semi_transparent" });
+      } else {
+        // Find topmost painted rect that precedes `t` in SVG DOM order and covers text center
+        let topBg = null;
+        for (let k = paintRects.length - 1; k >= 0; k--) {
+          const cand = paintRects[k];
+          if (cand.parsed.kind === "none") continue;
+          if (!(cand.el.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+          if (cx >= cand.r.left && cx <= cand.r.right && cy >= cand.r.top && cy <= cand.r.bottom) {
+            topBg = cand;
+            break;
+          }
+        }
+        if (!topBg) {
+          unmeasuredContrast.push({ text: content.slice(0, 36), reason: "no_background_rect" });
+        } else if (topBg.parsed.kind !== "solid") {
+          unmeasuredContrast.push({ text: content.slice(0, 36), reason: `bg_${topBg.parsed.kind}` });
+        } else if (topBg.effectiveAlpha < 0.99) {
+          unmeasuredContrast.push({ text: content.slice(0, 36), reason: "bg_semi_transparent" });
+        } else {
+          const ratio = contrastRatio(fgParsed.rgb, topBg.parsed.rgb);
+          measuredContrastCount += 1;
+          if (minContrast === null || ratio < minContrast) minContrast = Number(ratio.toFixed(2));
+          // Exact WCAG 2.1 CSS pixel thresholds: 18pt = 24px regular, 14pt bold = 18.67px bold
+          const isLarge = renderedPx >= 24 || (renderedPx >= 18.67 && weight >= 700);
           const aaTarget = isLarge ? 3.0 : 4.5;
-          if (ratio < hardFloor) {
-            errors.push(`low contrast (${ratio}:1 < ${hardFloor}:1): "${content.slice(0, 36)}"`);
-          } else if (ratio < aaTarget) {
-            advisories.push(`borderline AA contrast (${ratio}:1 < ${aaTarget}:1): "${content.slice(0, 36)}"`);
+          if (ratio < aaTarget) {
+            errors.push(
+              `WCAG AA contrast fail (${ratio.toFixed(2)}:1 < ${aaTarget}:1, ${renderedPx.toFixed(1)}px): "${content.slice(0, 36)}"`
+            );
           }
         }
       }
@@ -175,7 +278,7 @@
       textBoxes.push({ text: content.slice(0, 36), r: tr });
     }
 
-    // Check pairwise text overlap (tolerance 3px for tight ascender/descender boxes)
+    // Check pairwise text overlap (tolerance 3px for ascender/descender boxes)
     for (let a = 0; a < textBoxes.length; a++) {
       for (let b = a + 1; b < textBoxes.length; b++) {
         const ra = textBoxes[a].r;
@@ -190,10 +293,13 @@
 
     return {
       src,
-      renderedWidth: Math.round(svgRect.width),
+      stageWidthPx: Math.round(svgRect.width),
       scale: Number(scale.toFixed(3)),
       textCount: textBoxes.length,
-      minContrast: minContrast < 21 ? minContrast : null,
+      measuredContrastCount,
+      unmeasuredContrastCount: unmeasuredContrast.length,
+      unmeasuredContrast,
+      minContrast,
       errors,
       advisories,
     };
@@ -201,6 +307,20 @@
 
   const brokenImages = images.filter((i) => i.broken).length;
   const totalSvgErrors = svgs.reduce((acc, s) => acc + s.errors.length, 0);
+  const totalUnmeasuredContrast = svgs.reduce((acc, s) => acc + (s.unmeasuredContrastCount || 0), 0);
+  const hasSvgImagesInDoc = images.some((i) => /\.svg(?:$|[?#])/i.test(i.currentSrc || i.src));
+  const svgAuditStatus = !stageEl
+    ? "unmeasured_no_stage"
+    : stageSlots.length === 0
+      ? hasSvgImagesInDoc
+        ? "unmeasured_no_stage"
+        : "not_applicable"
+      : totalSvgErrors > 0
+        ? "fail"
+        : totalUnmeasuredContrast > 0
+          ? "partial"
+          : "pass";
+
   const ok = !horizontalOverflow && brokenImages === 0 && totalSvgErrors === 0;
 
   return {
@@ -208,12 +328,15 @@
     viewport,
     horizontalOverflow,
     aboveTheFold,
+    svgAuditStatus,
     summary: {
       imagesChecked: images.length,
       brokenImages,
-      svgsChecked: svgs.length,
+      stagePresent,
+      svgsCheckedOn900pxStage: svgs.length,
       svgErrors: totalSvgErrors,
       svgAdvisories: svgs.reduce((acc, s) => acc + s.advisories.length, 0),
+      unmeasuredContrastCount: totalUnmeasuredContrast,
     },
     images,
     svgs,

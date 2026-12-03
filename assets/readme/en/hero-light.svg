@@ -2,26 +2,26 @@
      width="1200" height="400" viewBox="0 0 1200 400"
      role="img" aria-labelledby="pgr-hero-light-title pgr-hero-light-desc">
   <title id="pgr-hero-light-title">polish-github-readme — Copy craft, project-native visuals, and Chrome DevTools QA for GitHub READMEs</title>
-  <desc id="pgr-hero-light-desc">Swiss monochrome and editorial vermilion light hero for polish-github-readme: crisp black typography on warm archival paper paired with a pure white proof sheet showing a vermilion redline copy revision and Chrome DevTools verification.</desc>
+  <desc id="pgr-hero-light-desc">Swiss monochrome and editorial vermilion hero for polish-github-readme: crisp typography paired with an elevated proof sheet showing a redline copy revision, 900px SVG stage probing, and deterministic dual-theme verification.</desc>
 
-  <!-- Warm Swiss archival paper canvas -->
+  <!-- Canvas frame -->
   <rect x="1" y="1" width="1198" height="398" rx="22" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1.5"/>
 
-  <!-- Subtle architectural top & bottom hairlines on left column -->
+  <!-- Architectural top & bottom hairlines on left column -->
   <line x1="56" y1="74" x2="552" y2="74" stroke="#E6E3DC" stroke-width="1"/>
   <line x1="56" y1="306" x2="552" y2="306" stroke="#E6E3DC" stroke-width="1"/>
 
   <!-- Left: Swiss Editorial Typography -->
   <g id="hero-copy" transform="translate(56 44)">
-    <text x="0" y="12" fill="#57554E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.6">EDITORIAL COPY · VISUALS · DEVTOOLS QA</text>
+    <text x="0" y="12" data-theme-role="accent-text" fill="#57554E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.6">EDITORIAL COPY · VISUALS · DEVTOOLS QA</text>
 
     <text x="0" y="96" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="48" font-weight="750" letter-spacing="-1.4">polish-github-readme</text>
 
     <text x="0" y="150" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="24" font-weight="500">Sharper engineering prose, native visuals,</text>
     <text x="0" y="184" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="24" font-weight="500">and real Chrome DevTools verification.</text>
 
-    <text x="0" y="232" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="19">Cut AI clichés, pair with real screenshots or pure SVGs,</text>
-    <text x="0" y="258" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="19">and probe live DOM bounds before shipping.</text>
+    <text x="0" y="232" fill="#62605A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="19">Cut AI clichés, pair with real screenshots or pure SVGs,</text>
+    <text x="0" y="258" fill="#62605A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="19">and probe live DOM bounds before shipping.</text>
 
     <!-- Restrained monochrome mode strip -->
     <g transform="translate(0 282)">
@@ -31,27 +31,27 @@
     </g>
   </g>
 
-  <!-- Right: Single Elevated Pure-White Proof Sheet -->
+  <!-- Right: Single Elevated Proof Sheet -->
   <g id="hero-proof" transform="translate(596 34)">
-    <rect x="0" y="0" width="550" height="332" rx="16" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-    <!-- Carbon DevTools selection corner reticles -->
-    <rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
-    <rect x="546" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
-    <rect x="-4" y="328" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
-    <rect x="546" y="328" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="0" y="0" width="550" height="332" rx="16" data-theme-role="focal-card" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+    <!-- DevTools selection corner reticles -->
+    <rect x="-4" y="-4" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="546" y="-4" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="-4" y="328" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="546" y="328" width="8" height="8" rx="1.5" data-theme-role="reticle" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
 
     <!-- Sheet header -->
-    <text x="26" y="34" fill="#6F6D67" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1">PROOF REVISION · LIVE QA</text>
+    <text x="26" y="34" fill="#62605A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1">PROOF REVISION · LOCAL QA</text>
     <rect x="424" y="14" width="102" height="28" rx="14" fill="#141413"/>
-    <text x="475" y="33" text-anchor="middle" fill="#F8F7F4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">VERIFIED</text>
+    <text x="475" y="33" text-anchor="middle" fill="#F8F7F4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">QA GATE</text>
     <line x1="0" y1="54" x2="550" y2="54" stroke="#ECEAE3" stroke-width="1"/>
 
     <!-- Section A: Editorial Redline Diff -->
-    <text x="26" y="84" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">01  PROSE REDLINE</text>
+    <text x="26" y="84" fill="#62605A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">01  PROSE REDLINE</text>
 
     <rect x="26" y="98" width="498" height="44" rx="6" fill="#FDF2F0"/>
     <rect x="26" y="98" width="4" height="44" rx="2" fill="#C24934"/>
-    <text x="44" y="126" fill="#C24934" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">-</text>
+    <text x="44" y="126" fill="#A43B28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">-</text>
     <text x="64" y="126" fill="#8C3323" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Seamlessly revolutionizes workflows with AI.</text>
 
     <rect x="26" y="150" width="498" height="44" rx="6" fill="#F3F2EE"/>
@@ -59,16 +59,16 @@
     <text x="44" y="178" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">+</text>
     <text x="64" y="178" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Single SQLite ledger · zero inbound ports.</text>
 
-    <!-- Single clean hairline divider -->
+    <!-- Single hairline divider -->
     <line x1="26" y1="214" x2="524" y2="214" stroke="#ECEAE3" stroke-width="1"/>
 
     <!-- Section B: Chrome DevTools Telemetry -->
-    <text x="26" y="242" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">02  CHROME DEVTOOLS PROBE</text>
+    <text x="26" y="242" fill="#62605A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">02  CHROME DEVTOOLS PROBE</text>
 
-    <text x="26" y="276" fill="#33322F" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">SVG bounds &amp; overlap</text>
+    <text x="26" y="276" fill="#33322F" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">SVG 900px stage</text>
     <text x="524" y="276" text-anchor="end" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">0 clip · 0 collide</text>
 
-    <text x="26" y="308" fill="#33322F" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">Dual-theme preview</text>
-    <text x="524" y="308" text-anchor="end" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">900px &amp; 360px OK</text>
+    <text x="26" y="308" fill="#33322F" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">Dual-theme SVG pair</text>
+    <text x="524" y="308" text-anchor="end" data-theme-role="accent-text" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">0 drift (--check)</text>
   </g>
 </svg>

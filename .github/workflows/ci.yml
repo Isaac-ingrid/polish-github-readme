@@ -1,0 +1,37 @@
+name: QA & Regression Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit and negative-control tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Audit repository READMEs strictly
+        run: |
+          python skills/polish-github-readme/scripts/audit_readme.py README.md --strict
+          python skills/polish-github-readme/scripts/audit_readme.py README.zh-CN.md --strict
+
+      - name: Verify zero drift on all four dual-theme SVG pairs
+        run: |
+          python skills/polish-github-readme/scripts/theme_svg.py assets/readme/en/hero-light.svg assets/readme/en/hero-dark.svg --preset swiss-vermilion --check
+          python skills/polish-github-readme/scripts/theme_svg.py assets/readme/en/pipeline-light.svg assets/readme/en/pipeline-dark.svg --preset swiss-vermilion --check
+          python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/hero-light.svg assets/readme/zh-CN/hero-dark.svg --preset swiss-vermilion --check
+          python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/pipeline-light.svg assets/readme/zh-CN/pipeline-dark.svg --preset swiss-vermilion --check
+
+      - name: Run browser QA on both READMEs
+        run: |
+          python skills/polish-github-readme/scripts/run_qa.py README.md --out-dir /tmp/pgr-qa-en --strict --require-browser
+          python skills/polish-github-readme/scripts/run_qa.py README.zh-CN.md --out-dir /tmp/pgr-qa-zh --strict --require-browser
