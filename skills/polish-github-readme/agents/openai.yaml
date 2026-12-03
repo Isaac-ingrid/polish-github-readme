@@ -1,0 +1,4 @@
+interface:
+  display_name: "Polish GitHub README"
+  short_description: "Upgrade README copy, structure, native visuals, and Chrome DevTools QA"
+  default_prompt: "Use $polish-github-readme to polish my GitHub README—upgrading copy clarity, structure, project-native visuals, and running real-browser verification via chrome-devtools-mcp."

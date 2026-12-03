@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="390" viewBox="0 0 1200 390"
+     role="img" aria-labelledby="pgr-pipe-light-title pgr-pipe-light-desc">
+  <title id="pgr-pipe-light-title">polish-github-readme Three-Stage Closed Loop</title>
+  <desc id="pgr-pipe-light-desc">Swiss monochrome and editorial vermilion light diagram of the three-stage README workflow: Stage 1 upgrades prose and reading order, Stage 2 captures real screenshots or authors pure SVGs, and Stage 3 highlights Chrome DevTools live browser verification in a crisp black-framed focal sheet.</desc>
+
+  <!-- Warm Swiss archival canvas -->
+  <rect x="1" y="1" width="1198" height="388" rx="22" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="48" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.6">CLOSED-LOOP WORKFLOW</text>
+  <text x="1152" y="48" text-anchor="end" fill="#72706A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">PROSE FIRST · REAL PROOF · BROWSER QA</text>
+  <line x1="48" y1="68" x2="1152" y2="68" stroke="#E6E3DC" stroke-width="1"/>
+
+  <!-- Stage 01: Quiet architectural column -->
+  <g id="stage-copy" transform="translate(48 92)">
+    <text x="0" y="28" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">01  COPY &amp; STRUCTURE</text>
+    <text x="0" y="66" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="25" font-weight="700">Expression Upgrade</text>
+
+    <text x="0" y="110" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• 5-second fold &amp; value order</text>
+    <text x="0" y="144" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• Strip AI clichés &amp; bloat</text>
+    <text x="0" y="178" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• Idiomatic EN / ZH prose</text>
+
+    <rect x="0" y="196" width="212" height="30" rx="15" fill="#ECEAE3"/>
+    <text x="106" y="216" text-anchor="middle" fill="#464540" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">audit_readme.py</text>
+  </g>
+
+  <!-- Subtle column separator 1 with clean break around arrow -->
+  <line x1="396" y1="98" x2="396" y2="174" stroke="#E6E3DC" stroke-width="1"/>
+  <line x1="396" y1="216" x2="396" y2="306" stroke="#E6E3DC" stroke-width="1"/>
+  <text x="396" y="202" text-anchor="middle" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">→</text>
+
+  <!-- Stage 02: Quiet architectural column -->
+  <g id="stage-visual" transform="translate(426 92)">
+    <text x="0" y="28" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">02  PROOF &amp; VISUALS</text>
+    <text x="0" y="66" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="25" font-weight="700">Native Evidence</text>
+
+    <text x="0" y="110" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• Real app captures via MCP</text>
+    <text x="0" y="144" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• Extract real CSS tokens</text>
+    <text x="0" y="178" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• Hand-editable pure SVGs</text>
+
+    <rect x="0" y="196" width="286" height="30" rx="15" fill="#ECEAE3"/>
+    <text x="143" y="216" text-anchor="middle" fill="#464540" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">get_css_styles · capture</text>
+  </g>
+
+  <!-- Carbon arrow into Focal Stage 03 -->
+  <text x="764" y="206" text-anchor="middle" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700">→</text>
+
+  <!-- Stage 03: Pure White Focal Card with Carbon Border & Reticles -->
+  <g id="stage-qa" transform="translate(792 86)">
+    <rect x="0" y="0" width="360" height="236" rx="14" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="356" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="-4" y="232" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="356" y="232" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+
+    <text x="26" y="34" fill="#57554E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">03  CHROME DEVTOOLS QA</text>
+    <text x="26" y="72" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="25" font-weight="700">Live Browser Audit</text>
+
+    <text x="26" y="114" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• GitHub Light &amp; Dark check</text>
+    <text x="26" y="146" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• Probe SVG clip &amp; overlap</text>
+    <text x="26" y="178" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19">• 900px &amp; 360px legibility</text>
+
+    <rect x="26" y="194" width="262" height="30" rx="15" fill="#141413"/>
+    <text x="157" y="214" text-anchor="middle" fill="#F8F7F4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600">devtools_qa_probe.js</text>
+  </g>
+
+  <!-- Quiet editorial footnote -->
+  <line x1="48" y1="340" x2="1152" y2="340" stroke="#E6E3DC" stroke-width="1"/>
+  <text x="48" y="368" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Graceful fallback: runs full live DOM/SVG probing with chrome-devtools-mcp, or headless Chrome + static checks without it.</text>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="400" viewBox="0 0 1200 400"
+     role="img" aria-labelledby="pgr-hero-dark-title pgr-hero-dark-desc">
+  <title id="pgr-hero-dark-title">polish-github-readme — Copy craft, project-native visuals, and Chrome DevTools QA for GitHub READMEs</title>
+  <desc id="pgr-hero-dark-desc">Swiss carbon and editorial vermilion dark hero for polish-github-readme: crisp warm-chalk typography on deep obsidian paired with an elevated proof sheet showing a vermilion redline copy revision and Chrome DevTools verification.</desc>
+
+  <!-- Deep Swiss carbon canvas -->
+  <rect x="1" y="1" width="1198" height="398" rx="22" fill="#111110" stroke="#282725" stroke-width="1.5"/>
+
+  <!-- Subtle architectural top & bottom hairlines on left column -->
+  <line x1="56" y1="74" x2="552" y2="74" stroke="#262523" stroke-width="1"/>
+  <line x1="56" y1="306" x2="552" y2="306" stroke="#262523" stroke-width="1"/>
+
+  <!-- Left: Swiss Editorial Typography -->
+  <g id="hero-copy" transform="translate(56 44)">
+    <text x="0" y="12" fill="#E06B53" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.6">EDITORIAL COPY · VISUALS · DEVTOOLS QA</text>
+
+    <text x="0" y="96" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="48" font-weight="750" letter-spacing="-1.4">polish-github-readme</text>
+
+    <text x="0" y="150" fill="#DEDCD6" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="24" font-weight="500">Sharper engineering prose, native visuals,</text>
+    <text x="0" y="184" fill="#DEDCD6" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="24" font-weight="500">and real Chrome DevTools verification.</text>
+
+    <text x="0" y="232" fill="#94918A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="19">Cut AI clichés, pair with real screenshots or pure SVGs,</text>
+    <text x="0" y="258" fill="#94918A" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="19">and probe live DOM bounds before shipping.</text>
+
+    <!-- Restrained monochrome mode strip -->
+    <g transform="translate(0 282)">
+      <rect x="0" y="0" width="114" height="32" rx="16" fill="#F5F4F0"/>
+      <text x="57" y="21" text-anchor="middle" fill="#111110" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">4 Modes</text>
+      <text x="132" y="22" fill="#A3A098" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">full  ·  copy  ·  visual  ·  audit</text>
+    </g>
+  </g>
+
+  <!-- Right: Single Elevated Carbon Proof Sheet -->
+  <g id="hero-proof" transform="translate(596 34)">
+    <rect x="0" y="0" width="550" height="332" rx="16" fill="#181816" stroke="#3D3B37" stroke-width="1.4"/>
+    <!-- Vermilion DevTools selection corner reticles -->
+    <rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#181816" stroke="#E06B53" stroke-width="1.8"/>
+    <rect x="546" y="-4" width="8" height="8" rx="1.5" fill="#181816" stroke="#E06B53" stroke-width="1.8"/>
+    <rect x="-4" y="328" width="8" height="8" rx="1.5" fill="#181816" stroke="#E06B53" stroke-width="1.8"/>
+    <rect x="546" y="328" width="8" height="8" rx="1.5" fill="#181816" stroke="#E06B53" stroke-width="1.8"/>
+
+    <!-- Sheet header -->
+    <text x="26" y="34" fill="#94918A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1">PROOF REVISION · LIVE QA</text>
+    <rect x="424" y="14" width="102" height="28" rx="14" fill="#F5F4F0"/>
+    <text x="475" y="33" text-anchor="middle" fill="#111110" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">VERIFIED</text>
+    <line x1="0" y1="54" x2="550" y2="54" stroke="#262523" stroke-width="1"/>
+
+    <!-- Section A: Editorial Redline Diff -->
+    <text x="26" y="84" fill="#94918A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">01  PROSE REDLINE</text>
+
+    <rect x="26" y="98" width="498" height="44" rx="6" fill="#291815"/>
+    <rect x="26" y="98" width="4" height="44" rx="2" fill="#E06B53"/>
+    <text x="44" y="126" fill="#E06B53" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">-</text>
+    <text x="64" y="126" fill="#F2B8AC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Seamlessly revolutionizes workflows with AI.</text>
+
+    <rect x="26" y="150" width="498" height="44" rx="6" fill="#22211F"/>
+    <rect x="26" y="150" width="4" height="44" rx="2" fill="#F5F4F0"/>
+    <text x="44" y="178" fill="#F5F4F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">+</text>
+    <text x="64" y="178" fill="#F5F4F0" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Single SQLite ledger · zero inbound ports.</text>
+
+    <!-- Single clean hairline divider -->
+    <line x1="26" y1="214" x2="524" y2="214" stroke="#262523" stroke-width="1"/>
+
+    <!-- Section B: Chrome DevTools Telemetry -->
+    <text x="26" y="242" fill="#94918A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">02  CHROME DEVTOOLS PROBE</text>
+
+    <text x="26" y="276" fill="#CCCAC4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">SVG bounds &amp; overlap</text>
+    <text x="524" y="276" text-anchor="end" fill="#F5F4F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">0 clip · 0 collide</text>
+
+    <text x="26" y="308" fill="#CCCAC4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17">Dual-theme preview</text>
+    <text x="524" y="308" text-anchor="end" fill="#E06B53" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700">900px &amp; 360px OK</text>
+  </g>
+</svg>

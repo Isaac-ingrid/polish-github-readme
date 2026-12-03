@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="390" viewBox="0 0 1200 390"
+     role="img" aria-labelledby="pgr-pipe-zh-light-title pgr-pipe-zh-light-desc">
+  <title id="pgr-pipe-zh-light-title">polish-github-readme 三阶段闭环工作流</title>
+  <desc id="pgr-pipe-zh-light-desc">瑞士极简黑白与陶土朱砂亮色版三阶段流程图：前两步以清爽建筑细线排布文案升级与原生素材采集，第三步以纯黑细框纯白浮层配朱砂四角选中锚点聚焦 Chrome DevTools 真实浏览器验收。</desc>
+
+  <!-- Warm Swiss archival canvas -->
+  <rect x="1" y="1" width="1198" height="388" rx="22" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="48" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" letter-spacing="0.6">三阶段闭环打磨流程</text>
+  <text x="1152" y="48" text-anchor="end" fill="#72706A" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="16">表达先行 · 真图优先 · 浏览器闭环验收</text>
+  <line x1="48" y1="68" x2="1152" y2="68" stroke="#E6E3DC" stroke-width="1"/>
+
+  <!-- Stage 01: Quiet architectural column -->
+  <g id="stage-copy" transform="translate(48 92)">
+    <text x="0" y="28" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">01  文案与信息架构</text>
+    <text x="0" y="66" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">表达与叙事升级</text>
+
+    <text x="0" y="110" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 首屏 5 秒结论与阅读顺序</text>
+    <text x="0" y="144" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 清除 AI 腔与重复承诺</text>
+    <text x="0" y="178" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 中英各自地道表达同步</text>
+
+    <rect x="0" y="196" width="212" height="30" rx="15" fill="#ECEAE3"/>
+    <text x="106" y="216" text-anchor="middle" fill="#464540" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">audit_readme.py</text>
+  </g>
+
+  <!-- Subtle column separator 1 with clean break around arrow -->
+  <line x1="396" y1="98" x2="396" y2="174" stroke="#E6E3DC" stroke-width="1"/>
+  <line x1="396" y1="216" x2="396" y2="306" stroke="#E6E3DC" stroke-width="1"/>
+  <text x="396" y="202" text-anchor="middle" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">→</text>
+
+  <!-- Stage 02: Quiet architectural column -->
+  <g id="stage-visual" transform="translate(426 92)">
+    <text x="0" y="28" fill="#6B6963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">02  实景证据与视觉</text>
+    <text x="0" y="66" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">原生素材采集与绘制</text>
+
+    <text x="0" y="110" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 操控本地应用抓实景图</text>
+    <text x="0" y="144" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 提取项目真实 CSS Token</text>
+    <text x="0" y="178" fill="#33322F" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 编写轻量可维护纯 SVG</text>
+
+    <rect x="0" y="196" width="286" height="30" rx="15" fill="#ECEAE3"/>
+    <text x="143" y="216" text-anchor="middle" fill="#464540" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">get_css_styles · capture</text>
+  </g>
+
+  <!-- Carbon arrow into Focal Stage 03 -->
+  <text x="764" y="206" text-anchor="middle" fill="#141413" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700">→</text>
+
+  <!-- Stage 03: Pure White Focal Card with Carbon Border & Reticles -->
+  <g id="stage-qa" transform="translate(792 86)">
+    <rect x="0" y="0" width="360" height="236" rx="14" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="356" y="-4" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="-4" y="232" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+    <rect x="356" y="232" width="8" height="8" rx="1.5" fill="#FFFFFF" stroke="#141413" stroke-width="1.6"/>
+
+    <text x="26" y="34" fill="#57554E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700">03  CHROME DEVTOOLS 质检</text>
+    <text x="26" y="72" fill="#141413" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700">真实浏览器闭环验收</text>
+
+    <text x="26" y="114" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• GitHub 亮/暗双主题渲染</text>
+    <text x="26" y="146" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 自动探测文字越界与重叠</text>
+    <text x="26" y="178" fill="#242321" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="19">• 900px / 360px 字号体检</text>
+
+    <rect x="26" y="194" width="262" height="30" rx="15" fill="#141413"/>
+    <text x="157" y="214" text-anchor="middle" fill="#F8F7F4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600">devtools_qa_probe.js</text>
+  </g>
+
+  <!-- Quiet editorial footnote -->
+  <line x1="48" y1="340" x2="1152" y2="340" stroke="#E6E3DC" stroke-width="1"/>
+  <text x="48" y="368" fill="#6F6D67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="18">支持优雅降级：有 chrome-devtools-mcp 时跑全套 DOM/SVG 几何探测，缺失时自动回退至本地无头浏览器与静态审计。</text>
+</svg>
