@@ -6,151 +6,139 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/zh-CN/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/zh-CN/hero-light.svg">
-    <img src="./assets/readme/zh-CN/hero-light.svg" width="100%" alt="polish-github-readme — 不止做视觉卡片：重构工程表达、打造项目原生配图，并用 Chrome DevTools 真浏览器闭环验收。">
+    <img src="./assets/readme/zh-CN/hero-light.svg" width="100%" alt="polish-github-readme — 重构工程表达、打造项目原生配图，并用 Chrome DevTools 本地闭环验收 GitHub README。">
   </picture>
 </p>
 
-**`polish-github-readme` 是一个面向 GitHub README 的全流程打磨 Skill。** 它把「文案表达升级、项目原生视觉、真实浏览器质检」合并为同一条工程流水线：先剔除空洞口号与 AI 腔、用具体机制和事实重排阅读顺序，再按需采集真实产品截图或编写可手改的纯 SVG，最后在真实 Chrome 中校验 GitHub 亮/暗双主题、SVG 文字边界与移动端可读性。
+# polish-github-readme
+
+**面向 GitHub README 的全流程打磨 Agent Skill。** 它把文案改写、项目原生配图和本地校验放在同一套流程里：用具体机制与可运行命令替换空泛宣传，只在纯 Markdown 说不清时补充真实截图或双主题纯 SVG，并在交付前输出可复现的静态与浏览器检查结果。
 
 <p align="center">
-  <a href="#四种执行模式">执行模式</a> ·
-  <a href="#工作流程">闭环流程</a> ·
-  <a href="#与-chrome-devtools-mcp-的融合">Chrome DevTools 质检</a> ·
   <a href="#快速开始">快速开始</a> ·
-  <a href="#目录结构">目录结构</a>
+  <a href="#四种执行模式">执行模式</a> ·
+  <a href="#三阶段闭环流程">闭环流程</a> ·
+  <a href="#验收机制与信任边界">验收与边界</a> ·
+  <a href="#核心入口">核心入口</a>
 </p>
 
-## 为什么做这个 Skill
+## 快速开始
 
-许多 README 美化工具只关注生成几张装饰性 SVG 卡片，却让满屏营销套话、内部术语墙和重复描述留在正文里；生成的 SVG 也常在 Windows/macOS 字体差异下出现中文贴边、箭头穿插，或在 GitHub 亮色模式下失去对比度。
+### 1. 先跑一条只读静态审计（Python 3.10+，零依赖）
 
-`polish-github-readme` 将三件事作为一个整体约束：
+这条命令不启动浏览器，适合在任意仓库直接运行，用来检查本地断链、SVG 规范、`<video>`/`<source>` 资源、CRLF 换行、疑似本机家目录路径泄露及 AI 腔建议项：
 
-- **资深工程师文案优先。** 结论先行、用具体机制和边界替代形容词，通过 `audit_readme.py` 自动扫描中英文 AI 腔与超长列表墙，中英文各自按母语习惯重写而不做生硬直译。
-- **真图优先于手画示意图。** 项目已有 Web UI 或演示站时，优先通过 `chrome-devtools-mcp` 提取真实 CSS Token（`get_css_styles`）并抓取干净的元素级实景截图；架构图与流程图则采用轻量确定性纯 SVG。
-- **真实 Chrome 自动化质检。** 通过一条 `run_qa.py`（或 `chrome-devtools-mcp`）在 GitHub 亮/暗双主题本地预览中执行 `devtools_qa_probe.js`，自动抓出断图、SVG 文字越界/贴边、文本重叠、`900px`/`360px` 过小字号及 **WCAG 2.1 对比度不足**；配套 `theme_svg.py` 可从单份亮色基准 SVG 一键确定性派生暗色版。
+```sh
+python skills/polish-github-readme/scripts/audit_readme.py ./README.zh-CN.md --strict
+```
 
-### 文案打磨前后对照示例
+*完成标志：* 退出码为 `0`，末行输出 `OK: all static, SVG, link, and copy-craft checks passed.`。
 
-| 改写前（常见草稿） | 改写后（`polish-github-readme`） |
-| --- | --- |
-| *一站式赋能开发者，以革命性架构丝滑重塑下一代多智能体协作体验。* <!-- polish-ignore --> | *在一个网页工作台里协调你各台电脑上的本地 coding agent；代码仓库、密钥与完整会话始终留在原机。* |
-| *支持基于 `sh_agent_cooldown` 在 `error:rate_limited` 时进行双粒度挂起并通过零模型定时闹钟恢复。* | *触发配额限流时，会话挂起为 `idle` 而非直接失败，释放仓库队列并在窗口重置后零模型开销自动续跑。* |
+### 2. 可选：本地 Chrome 质检与双主题 SVG 零漂移校验（仅限可信本地仓库）
+
+需要本机已安装 Chrome、Chromium 或 Edge 以及 Python 3.10+：
+
+```sh
+# 串联静态审计 + 本地亮/暗/移动端浏览器探针与截屏（产物写到仓库外的临时目录）
+python skills/polish-github-readme/scripts/run_qa.py ./README.zh-CN.md --out-dir ./tmp-qa --strict
+
+# 只读校验亮色主 SVG -> 暗色派生 SVG 是否零漂移（不会覆盖已跟踪资产）
+python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/hero-light.svg assets/readme/zh-CN/hero-dark.svg --preset swiss-vermilion --check
+```
+
+*完成标志：* `theme_svg.py --check` 输出 `OK: hero-dark.svg matches hero-light.svg`（退出码 `0`）；`run_qa.py` 输出 `RESULT: PASS`（若操作系统限制了无头浏览器的最小窗口宽度，则返回 `RESULT: INCONCLUSIVE`，详见[验收机制与信任边界](#验收机制与信任边界)）。查看截图后删除 `./tmp-qa`。
+
+> [!IMPORTANT]
+> **本地浏览器预览仅限可信仓库：** 不加 `--skip-browser` 运行 `run_qa.py` 时，脚本会把本地 README HTML 与 SVG 载入本地 Chrome 文档。面对陌生或不可信仓库，请只运行静态 `audit_readme.py` 或 `run_qa.py --skip-browser`。
+
+### 3. 安装到你的 Coding Agent 宿主
+
+将完整的 `skills/polish-github-readme/` 目录复制到对应宿主的 skills 目录，确保 `references/` 与 `scripts/` 和 `SKILL.md` 保持同级：
+
+| Agent 宿主 | 项目级目录 | 全局目录（可选） | 验证已发现的方式 |
+| --- | --- | --- | --- |
+| **Antigravity** | `.agents/skills/polish-github-readme/` | `~/.gemini/config/skills/polish-github-readme/`（或在 `skills.json` 中注册） | 让 Agent 列出可用 skills，确认 `polish-github-readme` 在列 |
+| **Claude Code** | `.claude/skills/polish-github-readme/` | `~/.claude/skills/polish-github-readme/` | 查看 `/skills` 或在对话中确认已加载 `polish-github-readme` |
+| **Codex** | `.agents/skills/polish-github-readme/` | `~/.agents/skills/polish-github-readme/` | 使用 `$polish-github-readme` 调用或检查已加载 skills |
+| **Cursor** | `.cursor/skills/polish-github-readme/`（或 `.agents/skills/polish-github-readme/`） | `~/.cursor/skills/polish-github-readme/` | 在 Agent Skills 设置中查看或在对话中提及 `polish-github-readme` |
+
+在任意目标仓库中使用本 Skill 时，`SKILL.md` 规定 Agent 从**已加载的 `SKILL.md` 所在目录**解析脚本路径，再将目标仓库的 `README.md` 作为参数传入，不假设脚本存在于当前工作目录。
+
+### 4. 可选：接入 `chrome-devtools-mcp`
+
+如需线上 GitHub 首屏体检、读取运行中应用的计算样式 Token 或抓取元素级实景截图，可按你的 Agent 宿主配置格式接入 [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp)（启动命令 `npx -y chrome-devtools-mcp@latest`），或安装 CLI（`npm i -g chrome-devtools-mcp`）并通过 `chrome-devtools --help` 查看当前版本支持的参数。未配置时，流程自动回退至 `run_qa.py`（本地 Chrome/Edge）或静态 `audit_readme.py`。
+
+### 5. 使用提示词示例
+
+- **全套打磨：** `用 polish-github-readme 重构当前仓库的 README.md：精炼工程表达、仅补充确有价值的原生配图，并运行本地亮/暗模式验收。`
+- **仅改文案：** `用 polish-github-readme 的 copy 模式去掉 AI 腔、把快速开始提到前面，保留现有图片不动。`
+- **只读诊断：** `用 polish-github-readme 的 audit 模式按 100 分量表体检当前 README，给出 3 处具体改写示范，不要修改文件。`
 
 ## 四种执行模式
 
-按真实需求选择最小改动面——只想润色文字时不强迫画图，只想补配图时不随意改动正文：
+每种模式都限定了可修改的文件范围，改文字时不会顺带生成新图，补配图时也不会改动原有正文：
 
-| 模式 | 修改内容 | 保持不变 |
-| --- | --- | --- |
-| **`full`（全套打磨）** | 信息层级、文案表达、双语同步、实景截图 / 原生 SVG 与浏览器质检 | 未经授权绝不提交、推送或发 PR |
-| **`copy`（纯改文案）** | 阅读顺序、表达精炼、去 AI 腔、表格化与上手路径优化 | 现有图片与视觉资产不动 |
-| **`visual`（仅配图与采集）** | 在 `assets/readme/` 下生成实景截图、纯 SVG 或可选 GIF 演示 | 现有 README 文案与链接不动（除非另行确认嵌入） |
-| **`audit`（只读诊断）** | 100 分量表打分 + 最高价值改动清单 + 真实段落改写示范 | 零文件修改（纯只读） |
+| 模式 | 允许写入范围 | 必跑验收项 | 保持不变 |
+| --- | --- | --- | --- |
+| **`audit`（只读诊断）** | **目标仓库零写入**（临时产物只放系统临时目录） | `audit_readme.py` + 100 分量表报告 | 目标仓库全部文件 |
+| **`copy`（纯改文案）** | 仅限指定语言的 README 文件 | `audit_readme.py --strict` | 现有图片引用与视觉资产 |
+| **`visual`（仅配图与采集）** | `assets/readme/` 下资产（仅在确认后改 README 嵌入标签） | `theme_svg.py --check` + `run_qa.py`（可信仓库） | 现有 README 文案与链接 |
+| **`full`（全套打磨）** | 指定语言 README + 确有必要的 `assets/readme/` 资产 | `audit_readme.py --strict`、`theme_svg.py --check`、`run_qa.py` | Git 历史（未经单独授权绝不提交、推送或外传附件） |
 
-## 工作流程
+## 文案打磨前后对照
+
+| 改写前（常见草稿） | 改写后（`polish-github-readme`） |
+| --- | --- |
+| *一站式赋能开发者，以革命性架构丝滑重塑下一代多智能体协作体验。* <!-- polish-ignore:hype --> | *在一个网页工作台里协调你各台电脑上的本地 coding agent；代码仓库、密钥与完整会话始终留在原机。* |
+| *支持基于 `sh_agent_cooldown` 在 `error:rate_limited` 时进行双粒度挂起并通过零模型定时闹钟恢复。* | *触发配额限流时，会话挂起为 `idle` 而非直接失败，释放仓库队列并在窗口重置后零模型开销自动续跑。* |
+
+> [!TIP]
+> 在刻意展示反面文案的示例行末尾添加限定作用域的 `<!-- polish-ignore:hype -->`（可选 `:bullet` / `:all`），即可让 `audit_readme.py --strict` 继续严格校验文档其余所有规则。
+
+## 三阶段闭环流程
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/zh-CN/pipeline-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/zh-CN/pipeline-light.svg">
-    <img src="./assets/readme/zh-CN/pipeline-light.svg" width="100%" alt="三阶段闭环打磨流程：第一阶段通过 audit_readme.py 升级文案与信息架构；第二阶段通过 chrome-devtools-mcp 抓取实景图、提取真实 CSS Token 并编写纯 SVG；第三阶段在 Chrome 亮/暗双主题下用 devtools_qa_probe.js 完成自动化几何与字号质检。">
+    <img src="./assets/readme/zh-CN/pipeline-light.svg" width="100%" alt="三阶段闭环工作流：第一步使用 audit_readme.py 升级文案与结构；第二步采集实景截图或通过 theme_svg.py 派生双主题纯 SVG；第三步使用 devtools_qa_probe.js 完成本地浏览器探测与双主题验收。">
   </picture>
 </p>
 
-1. **盘点与首屏诊断** — 通读项目配置、文档与现有设计 Token；若已有公开仓库，可通过 `chrome-devtools-mcp` 在 `1280×800` 下截屏诊断当前首屏折痕表现。
-2. **文案重构与表达升级** — 按「价值 → 实景证明 → 核心机制 → 最短上手 → 边界与取舍 → 文档」重组结构，清除 AI 腔与重复承诺，将次要运维命令收进 `<details>` 或外链文档。
-3. **采集或绘制原生视觉** — 有运行界面时优先抓取实景元素截图；需要架构/流程说明时编写 `1200` 坐标系纯 SVG，自带亮/暗通用底板与 `<title>`/`<desc>`。
-4. **真实浏览器闭环验收** — 运行 `audit_readme.py`，生成双主题预览页，在 Chrome 中执行 `devtools_qa_probe.js` 检查几何边界与字号，并人工复核亮/暗桌面端与移动端截图直至零缺陷。
+1. **先盘点事实：** 通读配置、文档、CLI 帮助与测试，确保每项能力描述都能对应仓库里的真实代码或文档。
+2. **先理清结构与证据，再顺文字：** 按「读者适用性 → 证据核对 → 可运行首条命令与 `Done when` → 中英事实对齐 → 去 AI 腔」的顺序改写。
+3. **按维护成本选媒介：** 优先使用纯 Markdown、终端输出、实景截图或原生 Mermaid；只在自定义排版确有收益时编写纯 SVG，并以单份 `*-light.svg` 经 `theme_svg.py` 派生 `*-dark.svg`（`--check` 保证 `0` 漂移）。
+4. **按范围验收并汇报结果：** 所有仓库都运行静态审计，可信本地仓库再运行浏览器探针；交付时列明退出状态、被系统限制的视口和未测项，不夸大覆盖范围。
 
-## 与 `chrome-devtools-mcp` 的融合
+## 验收机制与信任边界
 
-本 Skill 直接适配 [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) 的 MCP 工具与 `chrome-devtools` CLI 双通道：
+`run_qa.py` 会依次运行 `audit_readme.py`、生成经过主动内容净化的本地亮/暗 HTML 预览（`render_github_preview.py`），并在**同一份主题化 HTML** 上对三个矩阵单元同时执行 `devtools_qa_probe.js` 与截图：`desktop-light (1280×900)`、`desktop-dark (1280×900)`、`mobile-dark (390×844)`。
 
-- **线上首屏体检：** 在改写前分别模拟亮/暗主题打开现有 GitHub 首页，定位首屏信息断层。
-- **真实设计基因提取：** 对项目本地运行的应用或官网调用 `get_css_styles` / 读取 `:root` 变量，避免拍脑袋配色。
-- **元素级实景采图与录屏：** 使用 `take_screenshot --uid` 抓取无调试噪音的干净组件截图，必要时用 `screencast_start` / `screencast_stop` 录制短演示。
-- **自动化 DOM 与 SVG 几何探针：** `render_github_preview.py` 会在 `900px` 隐藏测量舞台同步挂载所有本地 SVG，`devtools_qa_probe.js` 通过 `evaluate_script` 精确检测文字越界、贴近卡片边框、文本重叠、断图与渲染字号过小等问题。
+- **900px SVG 舞台与精确 WCAG 2.1 AA：** 本地 SVG 会挂载到 `900px` 测量舞台，检测 `viewBox` 越界、卡片 `<rect>` 四向溢出、文字碰撞、渲染字号，以及按未舍入值判定的 WCAG 2.1 AA 对比度（正文 `>= 4.5:1`，大字 `>= 24px` 或 `>= 18.67px` 粗体 `>= 3.0:1`）。渐变、半透明或无底色矩形的节点会显式计入 `unmeasuredContrast`，不会静默放行。
+- **分级结果状态与退出码：**
+  - `PASS`（`0`）：静态审计与全部浏览器矩阵单元均按请求视口通过，且 SVG 对比度无未测项。
+  - `STATIC_ONLY`（`0`）：跳过浏览器阶段（`--skip-browser`）或未找到本地浏览器（若传入 `--require-browser` 则返回退出码 `1`）。
+  - `INCONCLUSIVE`（`0`，加 `--strict-viewport` 时为 `1`）：无硬错误，但操作系统限制了无头浏览器的最小窗口宽度（例如 Windows 下无头 Chrome 请求 `390px` 时实际约为 `~504px`）或存在未测对比度节点。
+  - `FAIL`（`1`）：存在静态错误、strict 告警、断图、水平溢出、SVG 越界/重叠、WCAG AA 不达标或缺失必需浏览器。
+  - `ERROR`（`2`）：参数非法（例如显式指定不存在的 `--browser` 路径）或工具异常。
+- **本地预览边界：** `render_github_preview.py` 是受控的本地亮/暗预览页，不等价于线上 GitHub 的完整 GFM 渲染结果。推送后的线上 GitHub 页面（以及真实手机宽度）仍需作为最终复核。
 
-当运行环境未配置 `chrome-devtools-mcp` 时，流程会优雅降级为 `audit_readme.py` + 本地无头 Chrome/Edge 截图核验，并在交付报告中如实标注。
+## 核心入口
 
-## 快速开始
-
-### 1. 接入你的 Coding Agent
-
-将 `skills/polish-github-readme` 复制或软链接到 Agent 的 skills 目录（例如 `~/.gemini/config/skills/polish-github-readme`、`~/.claude/skills/polish-github-readme` 或项目级 `.agents/skills/polish-github-readme`），也可以在对话中直接指定 `skills/polish-github-readme/SKILL.md` 的路径。
-
-### 2. 可选：启用 `chrome-devtools-mcp`
-
-在 MCP 客户端配置中加入（或全局安装 CLI：`npm i -g chrome-devtools-mcp@latest`）：
-
-```json
-{
-  "mcpServers": {
-    "chrome-devtools": {
-      "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"]
-    }
-  }
-}
-```
-
-### 3. 一键本地真浏览器质检与双主题 SVG 派生（Python 3.10+，零依赖）
-
-```sh
-# 串联静态审计 + Chrome DOM/SVG/WCAG 探针 + 亮/暗/移动端截图
-python skills/polish-github-readme/scripts/run_qa.py ./README.zh-CN.md --out-dir .preview --strict
-
-# 从单份亮色基准 SVG 确定性派生对应的暗色版（加 --check 可在 CI 防漂移）
-python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/hero-light.svg assets/readme/zh-CN/hero-dark.svg --preset swiss-vermilion
-```
-
-> [!TIP]
-> 在刻意展示反面文案的示例行末尾加上 `<!-- polish-ignore -->`，即可把 `run_qa.py --strict` 或 `audit_readme.py --strict` 零误报接入 GitHub Actions CI。
-
-### 4. 使用提示词示例
-
-- **全套打磨：** `用 polish-github-readme 重构当前仓库的 README.md 和 README.zh-CN.md：精炼工程表达、去掉 AI 腔、补充项目原生 SVG，并在 Chrome 亮/暗模式下做视觉质检。`
-- **仅改文案：** `用 polish-github-readme 的 copy 模式帮我打磨 README 的文字表达和阅读顺序，不新建图片。`
-- **只读诊断：** `用 polish-github-readme 的 audit 模式给当前 README 按 100 分制体检，给出 3 处具体改写示范，不要修改文件。`
-
-## 目录结构
-
-```text
-polish-github-readme/
-├── README.md
-├── README.zh-CN.md
-├── LICENSE
-├── assets/readme/
-│   ├── en/                              # hero-{light,dark}.svg、pipeline-{light,dark}.svg
-│   └── zh-CN/                           # hero-{light,dark}.svg、pipeline-{light,dark}.svg
-└── skills/polish-github-readme/
-    ├── SKILL.md                         # 四模式核心编排与质量门禁
-    ├── agents/openai.yaml               # 跨 Agent 元数据声明
-    ├── references/
-    │   ├── copywriting-craft.md         # 资深工程师语态、反 AI 腔词表与双语写作规范
-    │   ├── content-architecture.md      # 信息层级、折叠规则、非目标与客观对比模板
-    │   ├── palette-presets.md           # 4 套实测亮/暗色板与亮暗不对称色彩语义锁
-    │   ├── github-showcase-formats.md   # VHS/Freeze 终端录屏、原生 MP4、Alerts、Mermaid 与双列网格
-    │   ├── chrome-devtools-workflow.md  # 首屏诊断、CSS Token 与实景采图、QA 闭环
-    │   ├── visual-direction.md          # 项目原生视觉提炼与反廉价模板克制原则
-    │   ├── svg-and-media-craft.md       # 1200 坐标系字号换算、中文字宽预算与安全 SVG
-    │   └── quality-rubric.md            # 100 分只读审计评分表
-    └── scripts/
-        ├── run_qa.py                    # 一键静态审计 + Chrome DOM/SVG/WCAG 探针与三端截屏
-        ├── audit_readme.py              # 链接、SVG、视频、换行符、隐私路径与 AI 腔静态体检
-        ├── theme_svg.py                 # 单源亮色 -> 暗色 SVG 确定性派生与防漂移校验
-        ├── render_github_preview.py     # 双主题 GitHub HTML（支持 Alerts）+ 900px SVG 测量舞台
-        └── devtools_qa_probe.js         # Chrome 实时 DOM/SVG 越界、重叠、字号与 WCAG 对比度探针
-```
+| 路径 | 职责 |
+| --- | --- |
+| [`skills/polish-github-readme/SKILL.md`](./skills/polish-github-readme/SKILL.md) | 四模式工作流、权限门禁、可移植脚本契约与按需加载路由表 |
+| [`skills/polish-github-readme/scripts/`](./skills/polish-github-readme/scripts/) | 零依赖质检与双主题工具（`audit_readme.py`、`run_qa.py`、`theme_svg.py`、`render_github_preview.py`、`devtools_qa_probe.js`） |
+| [`skills/polish-github-readme/references/`](./skills/polish-github-readme/references/) | 按需加载参考：文案打磨、信息架构、媒介决策、色板、SVG 工艺、DevTools 质检与 100 分量表 |
+| [`tests/test_scripts.py`](./tests/test_scripts.py) | 带负向对照用例的自动化回归测试（接入 GitHub Actions CI） |
 
 ## 适用边界与致谢
 
-- **适合用于：** 需要兼具工程表达清晰度、真实视觉证明与亮/暗浏览器验证的开源仓库、开发者工具或中英双语项目 README。
-- **不适合用于：** 个人 GitHub 主页统计卡片墙、自动生成的纯 API 文档站，或强动效商业落地页。
-- **拒绝虚构背书：** 绝不编造 Star 数、基准测试、用户规模或未实测兼容性；自动拦截疑似本机绝对路径泄露。
-- **严格写入边界：** 先只读盘点与确认模式，再执行改动；提交、推送与外部 PR 始终需要单独授权。
-- **致谢：** 视觉体系理念受 MIT 开源项目 [`beautify-github-readme`](https://github.com/oil-oil/beautify-github-readme) 启发，浏览器实景采集与闭环验收能力围绕 [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) 设计。
+- **适合用于：** 需要清晰上手路径、准确技术表达与亮/暗浏览器检查的开源仓库、CLI 工具、库或中英双语项目 README。
+- **不适合用于：** 个人 GitHub 主页统计卡片墙、自动生成的纯 API 文档站，或强动效/WebGL 商业落地页。
+- **事实约束：** 不编造 Star 数、基准测试、用户规模或未实测兼容性，并自动提示常见本机家目录路径泄露。
+- **外部操作授权：** 提交、推送、创建 PR 以及向 GitHub `user-attachments` 上传视频或附件，均须单独确认。
+- **致谢：** 视觉克制理念受 MIT 开源项目 [`beautify-github-readme`](https://github.com/oil-oil/beautify-github-readme) 启发；实景采集与浏览器探针围绕 [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) 设计。
 
 ## 许可证
 

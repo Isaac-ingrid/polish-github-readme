@@ -5,121 +5,113 @@ description: Polish GitHub READMEs end-to-end—combining senior-engineer copywr
 
 # Polish GitHub README
 
-Turn a noisy, jargon-heavy, or generic repository homepage into a sharp, verifiable engineering document that earns trust in the first five seconds.
+Upgrade a GitHub README into a clear, verifiable engineering document that earns trust in the first screen.
 
 Three pillars work together—never visuals bolted onto weak copy:
 
-1. **Copy & expression craft** — lead with concrete outcomes, replace vague hype and AI clichés with verifiable mechanisms, tighten structure, and write natively in each language (no translationese).
-2. **Project-native visual proof** — prefer real product screenshots and outputs first; use deterministic pure SVG for diagrams, workflows, and identity boards derived from the repo's own design tokens.
-3. **Closed-loop Chrome DevTools verification** — use `chrome-devtools-mcp` (MCP tools or `chrome-devtools` CLI) to inspect the live GitHub fold, extract real CSS tokens, capture clean product screenshots, and mathematically verify rendered SVG bounds, font legibility, and Light/Dark + Desktop/Mobile layouts.
+1. **Copy & expression craft** — lead with concrete outcomes, back every claim with repository evidence, tighten reading order, and write idiomatically in each language.
+2. **Project-native visual proof** — prefer real screenshots, CLI outputs, or native Markdown/Mermaid first; use deterministic pure SVG when custom hierarchy or branded system maps earn their keep.
+3. **Verifiable QA** — run static audits (`audit_readme.py`), deterministic dual-theme checks (`theme_svg.py --check`), and on trusted local repos, real-browser DOM/SVG/WCAG probing (`run_qa.py` or `chrome-devtools-mcp`).
 
-## Default Voice
+## 1. Execution Modes & Side-Effect Boundaries
 
-Unless the user specifies another voice, write in a **calm, restrained senior-engineer register**:
+Select exactly one mode before taking action. Honor its read/write/verification boundary strictly:
 
-- Conclusion first; state what the project does and why it exists before how it is built internally.
-- Prefer concrete mechanisms, verifiable boundaries, and working commands over adjectives or slogans.
-- Cut AI clichés, marketing fluff, and repeated promises (see `references/copywriting-craft.md`).
-- When maintaining bilingual READMEs (e.g., `README.md` + `README.zh-CN.md`), rewrite idiomatically in each language while keeping facts, links, and section logic aligned.
+| Mode | Reads | Writes | Required verification | When to ask |
+| --- | --- | --- | --- | --- |
+| **`audit`** | Target README(s), manifests, docs; optional live GitHub URL if asked | **None in target repo.** Write any scratch artifacts only to OS temp dir | `audit_readme.py` (static only on unfamiliar repos); rubric scorecard | Never ask if user requested an audit |
+| **`copy`** | Target README(s), manifests, docs, CLI help, tests | Requested README file(s) only. **Keep existing images and assets untouched** | `audit_readme.py --strict` (plus `run_qa.py --skip-browser` or trusted browser check if images were referenced) | Only if language coverage (e.g., EN vs EN+ZH) is ambiguous |
+| **`visual`** | Repo UI/site/CSS tokens, existing assets, README image slots | New/updated assets under `assets/readme/`; edit README embed tags **only** if embedding was requested or approved | `theme_svg.py --check` (if dual-theme SVGs) + `run_qa.py` (trusted repo) | Only if visual medium, motion, or README embedding is ambiguous |
+| **`full`** | Repo facts + optional live UI/showcase | Requested README file(s) + needed assets under `assets/readme/` | `audit_readme.py --strict`, `theme_svg.py --check` (if applicable), `run_qa.py` (trusted repo), optional `chrome-devtools-mcp` pass | Once, only when scope, language coverage, or major visual medium is ambiguous |
 
-## Workflow
+**Execution & permission rules:**
 
-### 1. Confirm the execution mode before editing
+- **Clear intent proceeds directly.** If the user says "rewrite the Quick Start in English" or "replace the screenshot and embed it", execute without redundant confirmation prompts.
+- **Separate authorization for external side effects.** Never commit, push, open PRs, or upload media to GitHub `user-attachments` without explicit user approval.
+- **Language scope is independent of mode.** Do not create a second language README (e.g., `README.zh-CN.md`) unless the repository already maintains one or the user asks for it.
+- **Trust boundary for local browser preview.** `render_github_preview.py` and `run_qa.py` (without `--skip-browser`) load local README HTML and SVG into a local browser document. Run local browser previews **only on trusted local repositories**. On untrusted or unfamiliar repositories, run static `audit_readme.py` (or `run_qa.py --skip-browser`) only.
+- **Motion is always opt-in.** Static visuals (PNG/WebP/SVG/Markdown) are the default; any animated format (MP4 or GIF) requires user opt-in and must keep a static fallback.
 
-Choose exactly one execution mode:
+## 2. Portable Script Execution
 
-- **Full polish (`full`)** — upgrade everything: structure, prose/expression, proof, project-native visuals, and browser-verified QA.
-- **Copy polish (`copy`)** — upgrade only reading order, prose clarity, expression, bilingual idioms, tables, and onboarding flow; do not generate new visual assets unless asked.
-- **Visual & capture (`visual`)** — create or refresh only requested visuals (pure SVG diagrams/heroes, live-app screenshots, or opt-in GIF demos) under `assets/readme/` without rewriting existing README prose unless embedding is approved.
-- **Read-only audit (`audit`)** — score the README against `references/quality-rubric.md`, diagnose copy/structure/visual defects (including live GitHub fold check when available), and output an actionable rewrite plan without editing files.
+Never assume helper scripts live inside the target repository's working directory (`cwd`). Resolve `<SKILL_DIR>` from the directory containing this loaded `SKILL.md` file, and pass the target repository's README path explicitly:
 
-If the user's request is ambiguous (e.g., "polish this repo" without specifying scope), ask one compact question covering:
+```sh
+# Static audit (safe on any repository, zero dependencies, Python 3.10+)
+python "<SKILL_DIR>/scripts/audit_readme.py" "/path/to/target/README.md" --strict
 
-1. Scope (`full` / `copy` / `visual` / `audit`) and language coverage (e.g., EN only, ZH-CN only, or bilingual sync).
-2. Only when creating a hero or large visual board where multiple approaches fit: **Real screenshot** vs **Pure SVG** (default for diagrams/developer tools) vs **Hybrid SVG composition** (SVG layout + generated raster exported as PNG/WebP), and whether motion stays **static** (default) or adds an **opt-in GitHub-safe GIF**.
+# Trusted local repo QA (writes artifacts outside target repo, e.g. OS temp dir)
+python "<SKILL_DIR>/scripts/run_qa.py" "/path/to/target/README.md" --out-dir "/tmp/readme-qa" --strict
 
-Read-only inspection is allowed before asking so the question is grounded in the repository's real assets. Do not commit, push, or open PRs without explicit authorization.
-
-### 2. Inspect repository facts and live surfaces
-
-Before proposing edits:
-
-- Read existing README(s), `package.json` / manifest, `LICENSE`, `docs/`, design tokens (`*.css`, brand SVGs), CLI help / commands, and tests or CI workflows that might reference README files.
-- If the repository has a live GitHub URL, showcase site, or runnable local dev server and `chrome-devtools-mcp` is available, read `references/chrome-devtools-workflow.md` to:
-  - inspect the current README above the fold (`1280×800`);
-  - extract authentic design tokens (`get_css_styles` / `evaluate_script`);
-  - capture clean real product screenshots (`take_screenshot --uid ...`) when real UI is stronger proof than a drawn diagram.
-- **Honesty & privacy boundary**: never invent stars, benchmarks, users, testimonials, or unverified compatibility. Keep private material out of public READMEs and assets (local absolute paths, private hostnames/repos, raw logs, transcripts, credentials). Report anything intentionally excluded.
-
-### 3. Lock the editorial brief
-
-Draft this compact brief before editing copy or drawing visuals:
-
-```text
-Audience:            who evaluates this repo and what they already know
-One-sentence value:  what it does + key constraint, in plain language
-Strongest proof:     real screenshot, CLI output, architecture, or verified behavior
-First working path:  shortest copy-paste command to reach a clear "done when" state
-Key boundaries:      limits, non-goals, security/cost trade-offs readers need upfront
-Visual direction:    real captures vs pure SVG; palette/type/motif from the project
+# Deterministic Light -> Dark SVG derivation & zero-drift check
+python "<SKILL_DIR>/scripts/theme_svg.py" "assets/readme/en/hero-light.svg" "assets/readme/en/hero-dark.svg" --preset swiss-vermilion --check
 ```
 
-### 4. Polish copy & structure (`full` and `copy` modes)
+## 3. On-Demand Reference Loading
 
-Read `references/copywriting-craft.md` and `references/content-architecture.md`.
+Load references only when the active mode actually needs them—do not pull visual or browser guides into a pure `copy` task:
 
-- Sequence the README for a cold visitor: `Value → Proof → Mechanism → First use → Boundaries → Reference`.
-- Move internal implementation detail, long env-var catalogs, and secondary ops into collapsible `<details>` blocks or linked `docs/` files so the core adoption path stays fast to scan.
-- Apply the sentence-level upgrade pass:
-  - replace abstract claims with concrete cause-and-effect;
-  - eliminate AI-slop and hype words;
-  - split 80+ word bullet walls into crisp single-idea bullets or structured tables;
-  - ensure every code block has a verifiable "done when" outcome;
-  - keep copyable commands, tables, links, and specs in Markdown—never trap them inside images.
+| Condition | Load these references |
+| --- | --- |
+| `audit` mode (or before/after scoring) | `references/quality-rubric.md`, `references/copywriting-craft.md` |
+| `copy` or `full` mode | `references/copywriting-craft.md`, `references/content-architecture.md` |
+| `visual` or `full` mode (Step 1: pick medium) | `references/github-showcase-formats.md` (single canonical media decision table) |
+| Only after choosing custom SVGs or composed visual boards | `references/visual-direction.md`, `references/svg-and-media-craft.md`, `references/palette-presets.md` |
+| Only when running `chrome-devtools-mcp` or local browser capture/QA | `references/chrome-devtools-workflow.md` |
 
-### 5. Build project-native visuals (`full` and `visual` modes)
+## 4. Workflow
 
-Read `references/visual-direction.md`, `references/palette-presets.md`, `references/svg-and-media-craft.md`, and `references/github-showcase-formats.md`.
+### Step 1: Inspect repository facts (read-only)
 
-- Derive palette, typography, shape, and one restrained recurring motif from the project itself (or select a calibrated preset from `references/palette-presets.md` honoring Light/Dark asymmetric color semantics). Never stamp one house template across unrelated projects.
-- Pick the highest-trust medium for the project: real UI captures via `chrome-devtools-mcp`, reproducible CLI demos via `vhs`/`freeze`, native GitHub MP4 `<video>` or Mermaid where they fit best, or deterministic pure SVG (`1200`-unit `viewBox`, system fonts, explicit `<title>` and `<desc>`).
-- For neutral or editorial repositories using pure SVG, maintain one master `*-light.svg` and derive its paired `*-dark.svg` deterministically via `scripts/theme_svg.py`, embedded in GitHub-native `<picture>` blocks. For strictly dark-only products, supply a single self-contained dark board.
-- Respect rendered legibility at GitHub's `900px` desktop column (`>= 20` SVG units for essential labels, `>= 18` for supporting text, `>= 16` for nonessential metadata only) and `360px` mobile width.
-- Every visual must have a distinct communication job. Keep section headings in native Markdown `##` by default so GitHub anchors and search keep working cleanly.
+- Read existing README(s), package manifest, `LICENSE`, `docs/`, CLI help/commands, and tests or CI workflows referencing READMEs.
+- Only when inspecting a web UI/live page is in scope and `chrome-devtools-mcp` is available at runtime, load `references/chrome-devtools-workflow.md` to capture the current fold, inspect computed CSS tokens, or capture clean screenshots.
+- **Honesty & privacy boundary:** never invent stars, benchmarks, users, or unverified compatibility. Keep local absolute paths, private hostnames/repos, credentials, and raw logs out of public READMEs and assets.
 
-### 6. Run closed-loop verification (`scripts/` + `chrome-devtools-mcp`)
+### Step 2: Lock a compact brief (skip for narrow single-paragraph edits)
 
-Read `references/chrome-devtools-workflow.md` and run the verification pipeline:
+```text
+Mode & files:        mode + exact files allowed to change
+Audience & fit:      who evaluates this repo and who should look elsewhere
+One-sentence value:  what it does + key constraint, in plain language
+Strongest proof:     real screenshot, CLI output, architecture, or verified test
+First working path:  shortest copy-paste command + explicit "Done when:" check
+Visual plan:         none / real capture / Mermaid / pure SVG (only if in scope)
+```
 
-1. **One-command full local QA (recommended baseline, works even without MCP):**
+### Step 3: Upgrade copy & structure (`full`, `copy`)
 
-   ```bash
-   python scripts/run_qa.py /path/to/repo/README.md --out-dir .preview
-   ```
+Follow `references/copywriting-craft.md` and `references/content-architecture.md` in evidence priority order:
 
-   Automatically runs `audit_readme.py`, builds the GitHub Light/Dark HTML preview (`render_github_preview.py`), executes `devtools_qa_probe.js` inside local Chrome/Edge (checking broken images, SVG clipping, card border overflow, text collisions, rendered font sizes, and **WCAG contrast ratios**), and captures `desktop-light-fold.png`, `desktop-dark-fold.png`, and `mobile-dark-fold.png`.
+1. **Reader problem & fit** — answer what it does, who it is for, and key non-goals upfront.
+2. **Evidence-backed claims** — trace every claim to code, docs, or tests; mark unexecuted commands or unverified items honestly.
+3. **Runnable first path** — put the shortest safe command with an explicit `Done when:` verification signal before advanced deployment.
+4. **Language alignment** — keep facts, commands, and limits aligned across bilingual READMEs while writing idiomatically in each language.
+5. **Line editing** — cut AI clichés, hype, duplicated promises, and 80+ word bullet walls; keep commands, tables, headings (`##`), and links in plain Markdown.
 
-2. **Interactive Chrome DevTools MCP / CLI deep pass** (when `chrome-devtools-mcp` is connected):
-   - Open the live GitHub page, local app, or `.preview/readme-preview.html` via `new_page` / `navigate_page`.
-   - Use `emulate --colorScheme dark|light` and `evaluate_script` with `scripts/devtools_qa_probe.js`, inspect every screenshot visually, fix any defect, and re-verify until zero errors remain.
-   - Use `<!-- polish-ignore -->` on intentional before/after bad-copy examples so `audit_readme.py --strict` can gate CI cleanly.
+### Step 4: Build project-native visuals (`full`, `visual`)
 
-### 7. Hand off cleanly
+1. Choose the lowest-maintenance, highest-trust medium from `references/github-showcase-formats.md` (text/CLI output, real app capture, native Mermaid, or pure SVG).
+2. If authoring pure SVGs, follow `references/visual-direction.md`, `references/svg-and-media-craft.md`, and `references/palette-presets.md`:
+   - Derive colors from real project tokens first; use curated presets as starting points while preserving WCAG 2.1 AA contrast (`>= 4.5:1` regular text, `>= 3.0:1` large text `>= 24px` or `>= 18.67px` bold, unrounded).
+   - For Light/Dark adaptive SVGs, maintain one Light master (`*-light.svg`) with theme-neutral `<desc>` and explicit `data-theme-role` overrides, derive `*-dark.svg` via `scripts/theme_svg.py`, and gate with `--check` (0 drift).
 
-Present:
+### Step 5: Verify honestly
 
-- Summary of copy & structural upgrades (including concrete before/after improvements).
-- Visual assets created/captured and Chrome DevTools QA findings fixed.
-- What was intentionally kept plain and which repository files remained untouched.
-- Exact verification commands run, preview artifact paths, and anything still unverified (such as live GitHub post-push rendering).
+- **All edit/audit modes:** run `audit_readme.py --strict` (using scoped `<!-- polish-ignore:hype -->` only on intentional bad-copy demo lines).
+- **Dual-theme SVG pairs:** run `theme_svg.py <light> <dark> --preset <name> --check` and confirm exit `0`.
+- **Trusted local repos with visuals or layout changes:** run `run_qa.py <README> --out-dir <TEMP_DIR> --strict` (pass `--require-browser` when browser QA is mandatory).
+  - Understand the terminal statuses:
+    - `PASS` (exit `0`): static + every browser matrix cell (`desktop-light`, `desktop-dark`, `mobile-dark`) passed with requested viewport width and measured WCAG AA contrast.
+    - `STATIC_ONLY` (exit `0`): browser phase skipped or no browser found (only when `--require-browser` is NOT set).
+    - `INCONCLUSIVE` (exit `0`, or `1` with `--strict-viewport`): zero hard errors, but a viewport was clamped by the OS (e.g., Windows headless minimum width) or some SVG contrast nodes were unmeasured (`gradient`, `opacity`, etc.).
+    - `FAIL` (exit `1`): static errors, strict advisories, broken images, overflow, SVG clipping/collisions, WCAG AA failures, or missing required browser.
+    - `ERROR` (exit `2`): invalid arguments (such as a nonexistent `--browser` path) or tool execution failure.
+  - Visually inspect the generated Light and Dark screenshots before handoff, and never store scratch QA folders inside the target repository.
 
-Only commit, push, or open a PR after explicit user authorization.
+### Step 6: Hand off clearly
 
-## Quality Bar
+Report:
 
-- A cold visitor understands what the project does, why it matters, and how to try it within the first screen.
-- Every sentence earns its place: zero marketing fluff, zero AI clichés, zero duplicated promises.
-- Every claim matches real code, docs, or outputs in the repository.
-- Visuals look native to this project and remain crisp on both GitHub Light and GitHub Dark themes.
-- Chrome DevTools QA reports zero broken images, zero clipped or overlapping SVG text, and readable typography at `900px` desktop width.
-- Copy-only mode leaves visual assets untouched; visual-only mode leaves README prose untouched unless approved; audit mode touches zero files.
+- Exact mode executed, files changed, and files intentionally left untouched.
+- Key copy/structure improvements and visual assets created or refreshed.
+- Exact verification commands run, terminal status (`PASS` / `STATIC_ONLY` / `INCONCLUSIVE` / `FAIL`), any unmeasured or clamped cells, and what remains unverified (e.g., live GitHub post-push rendering or mobile app rendering).

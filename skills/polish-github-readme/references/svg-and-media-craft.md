@@ -1,17 +1,8 @@
 # SVG & Media Production Craft
 
-## 1. Choose the Right Medium
+Load this guide only after `references/github-showcase-formats.md` confirms that pure SVG (or a user-approved hybrid raster) is the right medium. Never rasterize body prose, install commands, links, or tables into images.
 
-| Asset job | Default medium | Why |
-| --- | --- | --- |
-| Live app UI, real terminal output, showcase state | **Real PNG/WebP screenshot** (captured via `chrome-devtools-mcp`) | Real pixels carry stronger proof than drawn mockups |
-| Hero, architecture map, state/pipeline diagram, comparison board | **Pure deterministic SVG** | Lightweight (`5–15 KB`), razor-sharp at every DPR, git-diffable, easy to edit |
-| Hero needing photorealistic subject or complex character art | **Hybrid SVG → PNG/WebP** (only after user confirms) | SVG controls layout/copy; publish composed PNG/WebP and keep editable sources under `assets/readme/source/` |
-| Short interaction flow where motion genuinely teaches | **Opt-in GitHub-safe GIF** + static SVG/PNG fallback | GitHub strips SVG animations; GIF is opt-in only, never default |
-
-Never rasterize body prose, install commands, links, or tables into images.
-
-## 2. SVG Canvas & Rendered-Size Math
+## 1. SVG Canvas & 900px Desktop Stage Math
 
 Use a **`1200`-unit-wide `viewBox`** for full-width README modules:
 
@@ -20,13 +11,9 @@ Use a **`1200`-unit-wide `viewBox`** for full-width README modules:
 - Sequence / workflow strip: `1200 × 320–400`
 - UI / annotated specimen: `1200 × 500–600`
 
-GitHub scales full-width images into an ~`896–900px` desktop column (`0.75×` scale) and ~`360px` on mobile. Design against the **rendered** pixel size:
+GitHub scales full-width README images into an ~`896–900px` desktop column (`0.75×` scale). `devtools_qa_probe.js` measures SVGs on a **`900px` stage** (`rendered_px = svg_font_size × (900 / viewBox_width)`):
 
-```text
-rendered_px = svg_font_size × (column_width / viewBox_width)
-```
-
-| Role | Min SVG units (`1200` viewBox) | Rendered at `900px` |
+| Role | Min SVG units (`1200` viewBox) | Rendered at `900px` stage |
 | --- | ---: | ---: |
 | Hero / display title | `48–64` | `36–48px` |
 | Card / panel heading | `22–26` | `16.5–19.5px` |
@@ -34,7 +21,24 @@ rendered_px = svg_font_size × (column_width / viewBox_width)
 | Supporting labels & chips | `18` | `13.5px` |
 | Nonessential mono metadata only | `16` | `12px` |
 
-Never drop text below `16` SVG units. If labels do not fit cleanly, shorten copy, increase height, or split the diagram—never shrink fonts below threshold.
+Never drop text below `16` SVG units. If labels do not fit cleanly, shorten copy, increase height, or split the diagram—never shrink fonts below threshold. Remember that mobile screens (`~360px` column) shrink a `1200`-unit SVG to `0.30×`; verify mobile legibility visually in a real browser or live GitHub mobile view, and keep critical details in plain Markdown.
+
+## 2. Deterministic Single-Source Dual-Theme SVGs (`theme_svg.py`)
+
+When shipping matched `*-light.svg` + `*-dark.svg` pairs, make **`*-light.svg` the single hand-edited source** and derive `*-dark.svg` deterministically via `scripts/theme_svg.py`:
+
+- Keep `<desc>` and XML comments **theme-neutral** (do not write `"light hero"` or `"亮色版"` in the master, because `theme_svg.py` preserves text and comments verbatim).
+- Use **`data-theme-role="..."`** on elements whose Dark paint intentionally diverges from the base color map:
+  - `focal-card` — proof sheet outer `<rect>` (`#141413` light stroke → `#3D3B37` dark stroke)
+  - `focal-stage` — highlighted workflow stage `<rect>` (`#141413` light stroke → `#524F4A` dark stroke)
+  - `reticle` — corner selection reticles (`#141413` light stroke → `#E06B53` dark stroke)
+  - `accent-text` — eyebrows, section kickers, or key metrics (`#57554E`/`#141413` light → `#E06B53` dark)
+  - `accent-arrow` — arrow pointing into the focal stage (`#141413` light → `#E06B53` dark)
+- Gate every pair in CI with:
+  ```sh
+  python "<SKILL_DIR>/scripts/theme_svg.py" assets/readme/en/hero-light.svg assets/readme/en/hero-dark.svg --preset swiss-vermilion --check
+  ```
+- Avoid putting raw text over gradients or translucent `<rect>` layers when you want automated WCAG 2.1 AA verification (`devtools_qa_probe.js` explicitly flags gradient/translucent pairs as `unmeasuredContrast` rather than passing them blindly).
 
 ## 3. CJK & Typography Pitfalls
 
@@ -44,15 +48,15 @@ Never drop text below `16` SVG units. If labels do not fit cleanly, shorten copy
 - Budget width separately for English and Chinese:
   - Latin sans averages `~0.54 × fontSize` per character (`~0.60` in bold/mono).
   - CJK characters are full square ems (`~1.0 × fontSize`). A 14-character Chinese line at `19px` needs `~266px` + padding—never squeeze a long Chinese translation into an English card box.
-- Split lines explicitly with separate `<text>` coordinates; SVG does not auto-wrap.
+- Split lines explicitly with separate `<text>` elements; SVG does not auto-wrap.
 
 ## 4. GitHub-Safe SVG Engineering Rules
 
 - **Required metadata:** `width`, `height`, `viewBox`, `role="img"`, `aria-labelledby`, `<title>`, and `<desc>`.
-- **Forbidden elements:** `<script>`, `<foreignObject>`, external `<image href="http...">`, remote `@font-face`, CSS animations that carry essential meaning, and heavy drop-shadow filters.
-- **Arrows without orientation bugs:** Prefer explicit `<polygon>` arrowheads over `<marker orient="auto">` on short vertical lines (`orient="auto"` rotates shapes relative to the `+X` axis and frequently misaligns vertical arrows).
-- **Avoid overlapping lines behind text:** Flank labels with clean arrows or place labels in dedicated non-intersecting lanes.
-- **Name `<g id="...">` groups by semantic role** so future maintainers can edit coordinates by hand.
+- **Forbidden elements & attributes:** `<script>`, `<foreignObject>`, inline `on*=` event handlers, `javascript:` URIs, external `<image href="http...">`, remote `@font-face`, CSS animations carrying essential meaning, and heavy drop-shadow filters.
+- **Arrows without orientation bugs:** Prefer explicit `<polygon>` arrowheads or crisp Unicode arrows (`→`) over `<marker orient="auto">` on short vertical lines (`orient="auto"` rotates relative to `+X` and frequently misaligns vertical arrows).
+- **Avoid lines crossing behind text:** Break separator lines around arrows/labels or place labels in non-intersecting lanes.
+- **Name `<g id="...">` groups by semantic role** so maintainers can inspect and update coordinates by hand.
 
 ## 5. Standard Embed & Asset Layout
 
@@ -61,14 +65,14 @@ Store assets under lowercase hyphenated paths:
 ```text
 assets/readme/
 ├── en/
-│   ├── hero.svg
-│   └── architecture.svg
+│   ├── hero-light.svg
+│   └── hero-dark.svg
 └── zh-CN/
-    ├── hero.svg
-    └── architecture.svg
+    ├── hero-light.svg
+    └── hero-dark.svg
 ```
 
-Embed with explicit `width="100%"` and meaningful `alt` text. Prefer adaptive `<picture>` embeds when providing matched Light and Dark variants:
+Embed with `width="100%"` and meaningful `alt` text. Use `<picture>` for Light/Dark pairs:
 
 ```html
 <p align="center">
@@ -77,14 +81,6 @@ Embed with explicit `width="100%"` and meaningful `alt` text. Prefer adaptive `<
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/en/hero-light.svg">
     <img src="./assets/readme/en/hero-light.svg" width="100%" alt="Plain-language summary of what this visual communicates">
   </picture>
-</p>
-```
-
-For single-theme SVGs:
-
-```html
-<p align="center">
-  <img src="./assets/readme/en/hero.svg" width="100%" alt="Plain-language summary of what this visual communicates">
 </p>
 ```
 

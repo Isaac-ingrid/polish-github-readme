@@ -6,151 +6,139 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/en/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/en/hero-light.svg">
-    <img src="./assets/readme/en/hero-light.svg" width="100%" alt="polish-github-readme — Sharper engineering prose, project-native visuals, and real Chrome DevTools verification for GitHub READMEs.">
+    <img src="./assets/readme/en/hero-light.svg" width="100%" alt="polish-github-readme — Copy craft, project-native visuals, and local Chrome DevTools verification for GitHub READMEs.">
   </picture>
 </p>
 
-**`polish-github-readme` is an agent skill for upgrading GitHub READMEs end to end.** It treats prose quality, visual proof, and browser-verified layout as one engineering pipeline: rewrite jargon and AI clichés into concrete mechanisms, pair them with real app screenshots or hand-editable pure SVGs, and verify the rendered page in Chrome across GitHub Light and Dark themes.
+# polish-github-readme
+
+**An agent skill that rewrites GitHub README prose, adds project-native visuals when useful, and verifies the rendered page locally.** It replaces vague claims with verifiable commands and boundaries, uses real screenshots or deterministic Light/Dark SVGs only when plain Markdown is not enough, and runs static and Chrome checks before handoff.
 
 <p align="center">
-  <a href="#four-execution-modes">Modes</a> ·
-  <a href="#workflow">Workflow</a> ·
-  <a href="#chrome-devtools-mcp-integration">Chrome DevTools QA</a> ·
   <a href="#quick-start">Quick Start</a> ·
-  <a href="#repository-layout">Layout</a>
+  <a href="#four-execution-modes">Modes</a> ·
+  <a href="#three-stage-workflow">Workflow</a> ·
+  <a href="#verification-and-trust-boundaries">QA &amp; Trust Boundaries</a> ·
+  <a href="#key-entry-points">Entry Points</a>
 </p>
 
-## Why it exists
+## Quick start
 
-Most README tools only generate decorative SVG banners while leaving dense, repetitive, or hype-filled prose untouched—and never verify whether SVG labels clip on Windows/macOS fonts or collapse on GitHub Light mode.
+### 1. Run a read-only static audit first (Python 3.10+, zero dependencies)
 
-`polish-github-readme` enforces three disciplines together:
+Safe on any repository without launching a browser. Checks local links, SVG hygiene, `<video>`/`<source>` references, CRLF line endings, obvious local home-path leaks, and AI-cliché advisories:
 
-- **Senior-engineer prose first.** Leads with concrete outcomes and mechanisms, flags AI clichés and marketing fluff (`audit_readme.py`), cuts duplicated promises, and rewrites English and Chinese idiomatically rather than translating literally.
-- **Real proof before drawn cards.** Uses `chrome-devtools-mcp` to capture real product screenshots and extract live CSS tokens (`get_css_styles`) whenever a web UI or showcase exists; uses lightweight deterministic SVG when diagrams or architecture maps explain the system better.
-- **Automated real-browser QA.** Runs `run_qa.py` (or `chrome-devtools-mcp`) over a local GitHub Light/Dark preview to catch broken images, SVG text overflowing card borders, overlapping labels, undersized fonts at `900px`/`360px`, and **WCAG 2.1 contrast failures**—plus `theme_svg.py` derives Dark SVGs deterministically from a single Light master.
+```sh
+python skills/polish-github-readme/scripts/audit_readme.py ./README.md --strict
+```
 
-### Concrete copy upgrade example
+*Done when:* the command exits `0` and prints `OK: all static, SVG, link, and copy-craft checks passed.`
 
-| Before (typical draft) | After (`polish-github-readme`) |
-| --- | --- |
-| *Seamlessly revolutionizes multi-agent coding with a powerful, next-gen unified ecosystem.* <!-- polish-ignore --> | *Coordinate local coding agents across your computers from one web workspace. Code, keys, and session logs stay on local disk.* |
-| *Supports dual-granularity `sh_agent_cooldown` on `error:rate_limited` with zero-LLM alarm wake.* | *Rate-limit windows pause the session in `idle` instead of failing it, then auto-resume with zero LLM calls when the quota resets.* |
+### 2. Optional: local browser QA and dual-theme SVG check (trusted local repos only)
+
+Requires local Chrome, Chromium, or Edge (`run_qa.py`) and Python 3.10+:
+
+```sh
+# Static audit + Light/Dark/Mobile browser probes & screenshots written outside git
+python skills/polish-github-readme/scripts/run_qa.py ./README.md --out-dir ./tmp-qa --strict
+
+# Verify Light -> Dark SVG pair has zero drift (read-only; never overwrites tracked files)
+python skills/polish-github-readme/scripts/theme_svg.py assets/readme/en/hero-light.svg assets/readme/en/hero-dark.svg --preset swiss-vermilion --check
+```
+
+*Done when:* `theme_svg.py --check` prints `OK: hero-dark.svg matches hero-light.svg` (exit `0`), and `run_qa.py` prints `RESULT: PASS` (or `RESULT: INCONCLUSIVE` if the OS clamps headless mobile width; see [Verification and trust boundaries](#verification-and-trust-boundaries)). Delete `./tmp-qa` after inspecting the screenshots.
+
+> [!IMPORTANT]
+> **Trusted repos only for browser previews:** `run_qa.py` (without `--skip-browser`) mounts local README HTML and SVG into a local Chrome document. On unfamiliar or untrusted repositories, run `audit_readme.py` or `run_qa.py --skip-browser` only.
+
+### 3. Install the skill for your agent host
+
+Copy the full `skills/polish-github-readme/` directory into your host's skills folder so `references/` and `scripts/` stay alongside `SKILL.md`:
+
+| Host | Project-level path | Global path (optional) | How to verify discovery |
+| --- | --- | --- | --- |
+| **Antigravity** | `.agents/skills/polish-github-readme/` | `~/.gemini/config/skills/polish-github-readme/` (or configure `skills.json`) | Ask the agent to list available skills and confirm `polish-github-readme` appears |
+| **Claude Code** | `.claude/skills/polish-github-readme/` | `~/.claude/skills/polish-github-readme/` | Check `/skills` or ask the agent whether `polish-github-readme` is loaded |
+| **Codex** | `.agents/skills/polish-github-readme/` | `~/.agents/skills/polish-github-readme/` | Invoke `$polish-github-readme` or inspect loaded skills |
+| **Cursor** | `.cursor/skills/polish-github-readme/` (or `.agents/skills/polish-github-readme/`) | `~/.cursor/skills/polish-github-readme/` | Check Agent Skills settings or mention `polish-github-readme` in chat |
+
+When running inside another repository, `SKILL.md` instructs the agent to resolve script paths relative to the **loaded `SKILL.md` directory** and pass the target repository's `README.md` as an explicit argument, rather than assuming scripts live in the target repo's working directory.
+
+### 4. Optional: connect `chrome-devtools-mcp`
+
+For interactive live-page fold checks, computed CSS token inspection, and element screenshots, register [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) in your host's MCP configuration (command: `npx -y chrome-devtools-mcp@latest`; config format varies by host) or install the CLI (`npm i -g chrome-devtools-mcp`) and check supported flags with `chrome-devtools --help`. If absent, the workflow falls back to `run_qa.py` with local Chrome/Edge or static `audit_readme.py`.
+
+### 5. Example prompts
+
+- **Full polish:** `Use polish-github-readme to upgrade README.md: tighten the engineering prose, add only visuals that earn their keep, and run local Light/Dark verification.`
+- **Copy only:** `Use polish-github-readme in copy mode to cut AI clichés, reorder Quick Start upfront, and leave all existing images untouched.`
+- **Read-only audit:** `Use polish-github-readme in audit mode to score this README out of 100 and propose 3 concrete rewrites without editing any files.`
 
 ## Four execution modes
 
-Choose only the depth you need—never rewrite prose when you only asked for a diagram, and never draw decorative graphics when prose is the real bottleneck:
+Each mode limits which files can change, so a diagram request will not alter existing prose and a copy pass will not generate new images:
 
-| Mode | What changes | What stays untouched |
-| --- | --- | --- |
-| **`full`** | Reading order, copy/expression, bilingual sync, real captures / native SVGs, and full browser QA | Never commits, pushes, or opens PRs without approval |
-| **`copy`** | Structure, clarity, anti-hype prose rewrite, tables, and onboarding flow | Existing images and visual assets |
-| **`visual`** | Real screenshots, pure SVGs, or opt-in GIF demos under `assets/readme/` | Existing README prose and links (unless embedding is approved) |
-| **`audit`** | 100-point rubric scorecard + top fixes + sample before/after rewrites | Zero files modified (strictly read-only) |
+| Mode | Allowed writes | Verification | Stays untouched |
+| --- | --- | --- | --- |
+| **`audit`** | **None in target repo** (temp dir only if needed) | `audit_readme.py` + 100-point rubric scorecard | Every file in the target repository |
+| **`copy`** | Requested README file(s) only | `audit_readme.py --strict` | Existing image embeds and visual assets |
+| **`visual`** | Assets under `assets/readme/` (and README embeds only if approved) | `theme_svg.py --check` + `run_qa.py` (trusted repo) | Existing README prose and links |
+| **`full`** | Requested README file(s) + needed assets under `assets/readme/` | `audit_readme.py --strict`, `theme_svg.py --check`, `run_qa.py` | Git history (never commits, pushes, or uploads externally without approval) |
 
-## Workflow
+## Concrete copy upgrade
+
+| Before (typical draft) | After (`polish-github-readme`) |
+| --- | --- |
+| *Seamlessly revolutionizes multi-agent coding with a powerful, next-gen unified ecosystem.* <!-- polish-ignore:hype --> | *Coordinate local coding agents across your computers from one web workspace. Code, keys, and session logs stay on local disk.* |
+| *Supports dual-granularity `sh_agent_cooldown` on `error:rate_limited` with zero-LLM alarm wake.* | *Rate-limit windows pause the session in `idle` instead of failing it, free the repo queue for other work, and auto-resume with zero LLM calls once the quota resets.* |
+
+> [!TIP]
+> Use scoped `<!-- polish-ignore:hype -->` (or `:bullet` / `:all`) on intentional bad-copy demo lines so `audit_readme.py --strict` keeps enforcing every other check on the rest of the file.
+
+## Three-stage workflow
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/en/pipeline-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/en/pipeline-light.svg">
-    <img src="./assets/readme/en/pipeline-light.svg" width="100%" alt="Three-stage closed-loop workflow: Stage 1 upgrades copy and structure with audit_readme.py; Stage 2 captures real UI proof or authors pure SVGs; Stage 3 runs GitHub Light/Dark and SVG geometry QA via chrome-devtools-mcp and devtools_qa_probe.js.">
+    <img src="./assets/readme/en/pipeline-light.svg" width="100%" alt="Three-stage workflow: Stage 1 upgrades prose and structure with audit_readme.py; Stage 2 captures real UI proof or derives dual-theme pure SVGs with theme_svg.py; Stage 3 runs local browser probes and screenshots with devtools_qa_probe.js.">
   </picture>
 </p>
 
-1. **Inspect & diagnose** — read repo manifests, docs, and design tokens; optionally inspect the live GitHub above-the-fold view (`1280×800`) via `chrome-devtools-mcp`.
-2. **Polish copy & sequence** — reorder to `Value → Proof → Mechanism → First use → Boundaries → Reference`, remove AI clichés, and move secondary ops into `<details>` or linked docs.
-3. **Build native proof** — capture clean product screenshots or author project-native `1200`-unit pure SVGs with light/dark-safe backgrounds and accessible `<title>`/`<desc>`.
-4. **Verify in real Chrome** — run `audit_readme.py`, generate a dual-theme GitHub HTML preview, execute `devtools_qa_probe.js` inside Chrome, inspect desktop/mobile screenshots, and fix every defect before handoff.
+1. **Inspect facts first:** read manifests, docs, CLI help, and tests so every claim matches repository evidence before editing.
+2. **Upgrade copy and reading order:** check reader fit, runnable onboarding with `Done when:`, and bilingual factual alignment before line-editing sentences.
+3. **Choose the right medium:** prefer plain Markdown, CLI output, real app captures, or native Mermaid before writing custom pure SVGs. For dual-theme SVGs, edit one `*-light.svg` master and derive `*-dark.svg` via `theme_svg.py` (`--check` = 0 drift).
+4. **Run scoped verification:** run static checks on all repos and local browser probes on trusted repos, reporting exact terminal statuses, clamped viewports, and unmeasured items without overstating coverage.
 
-## Chrome DevTools MCP integration
+## Verification and trust boundaries
 
-This skill pairs directly with [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) (both MCP server tools and the `chrome-devtools` CLI):
+`run_qa.py` runs `audit_readme.py`, renders sanitized local Light and Dark HTML previews (`render_github_preview.py`), and runs **both** `devtools_qa_probe.js` and screenshot capture on the **exact same HTML** across three cells: `desktop-light (1280×900)`, `desktop-dark (1280×900)`, and `mobile-dark (390×844)`.
 
-- **Live fold check:** open an existing GitHub repo at `1280×800` in Light and Dark schemes before rewriting.
-- **Design token extraction:** run `get_css_styles` or `:root` token inspection on the project's live web app or docs site so SVG colors match the real product.
-- **Element-level screenshots:** capture clean UI components (`take_screenshot --uid ...`) or short opt-in workflows (`screencast_start` / `screencast_stop`).
-- **Automated DOM & SVG geometry audit:** run `scripts/render_github_preview.py` to mount referenced SVGs at exact `900px` rendered width, then execute `scripts/devtools_qa_probe.js` via `evaluate_script` to flag border clipping, text collisions, broken images, and sub-`12px` text.
+- **900px SVG stage and WCAG 2.1 AA:** referenced local SVGs are measured on a `900px` stage for viewBox clipping, 4-side container `<rect>` overflow, text collisions, rendered font size, and unrounded WCAG 2.1 AA contrast (`>= 4.5:1` regular text; `>= 3.0:1` large text `>= 24px` or `>= 18.67px` bold). Gradient, translucent, or background-less nodes are counted in `unmeasuredContrast` instead of passing silently.
+- **Terminal statuses and exit codes:**
+  - `PASS` (`0`): static checks and all browser matrix cells passed with requested viewport widths and full SVG AA measurement.
+  - `STATIC_ONLY` (`0`): browser phase skipped (`--skip-browser`) or no local browser found (exits `1` if `--require-browser` is set).
+  - `INCONCLUSIVE` (`0`, or `1` with `--strict-viewport`): zero hard errors, but the OS clamped a headless viewport (for example, Windows headless Chrome clamps `390px` to `~504px`) or some SVG contrast nodes were unmeasured.
+  - `FAIL` (`1`): static error, strict advisory, broken image, horizontal overflow, SVG clip/collision, WCAG AA failure, or missing required browser.
+  - `ERROR` (`2`): invalid invocation (such as a nonexistent explicit `--browser` path) or tool failure.
+- **Local preview boundary:** `render_github_preview.py` is a constrained local Light/Dark preview, not GitHub's production GFM renderer. Live GitHub rendering after push (and real mobile width when headless Chrome clamps `390px`) remains the final check.
 
-If `chrome-devtools-mcp` is not configured in the current environment, the workflow degrades cleanly to `audit_readme.py` + local headless Chrome/Edge screenshots and reports what ran.
+## Key entry points
 
-## Quick start
+| Path | Role |
+| --- | --- |
+| [`skills/polish-github-readme/SKILL.md`](./skills/polish-github-readme/SKILL.md) | 4-mode workflow, permission gates, portable script contract, and on-demand reference map |
+| [`skills/polish-github-readme/scripts/`](./skills/polish-github-readme/scripts/) | Zero-dependency QA & SVG tooling (`audit_readme.py`, `run_qa.py`, `theme_svg.py`, `render_github_preview.py`, `devtools_qa_probe.js`) |
+| [`skills/polish-github-readme/references/`](./skills/polish-github-readme/references/) | On-demand guides for copy craft, architecture, media selection, presets, SVG craft, DevTools QA, and 100-point rubric |
+| [`tests/test_scripts.py`](./tests/test_scripts.py) | Automated regression & negative-control suite run in GitHub Actions CI |
 
-### 1. Make the skill available to your agent
+## When to use and boundaries
 
-Copy or symlink `skills/polish-github-readme` into your agent's skills directory (for example `~/.gemini/config/skills/polish-github-readme`, `~/.claude/skills/polish-github-readme`, or a project's `.agents/skills/polish-github-readme`), or point your agent directly to `skills/polish-github-readme/SKILL.md`.
-
-### 2. Optional: enable `chrome-devtools-mcp`
-
-Add the MCP server to your client config (or install the CLI globally with `npm i -g chrome-devtools-mcp@latest`):
-
-```json
-{
-  "mcpServers": {
-    "chrome-devtools": {
-      "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"]
-    }
-  }
-}
-```
-
-### 3. Run one-command local QA & dual-theme SVG tools (Python 3.10+, zero dependencies)
-
-```sh
-# Full static + Chrome DOM/SVG/WCAG QA + Light/Dark/Mobile screenshots
-python skills/polish-github-readme/scripts/run_qa.py ./README.md --out-dir .preview --strict
-
-# Deterministically derive a paired Dark SVG from a single Light master SVG
-python skills/polish-github-readme/scripts/theme_svg.py assets/readme/en/hero-light.svg assets/readme/en/hero-dark.svg --preset swiss-vermilion
-```
-
-> [!TIP]
-> Add `<!-- polish-ignore -->` on intentional bad-copy demo lines so `run_qa.py --strict` or `audit_readme.py --strict` can gate your GitHub Actions CI with zero false positives.
-
-### 4. Example prompts
-
-- **Full polish:** `Use polish-github-readme to upgrade README.md and README.zh-CN.md: tighten the engineering copy, create native SVGs, and verify in Chrome Light/Dark mode.`
-- **Copy-only polish:** `Use polish-github-readme in copy mode to cut AI fluff, improve first-screen clarity, and sync the Chinese README without generating new images.`
-- **Read-only audit:** `Use polish-github-readme in audit mode to score this README out of 100 and show 3 concrete before/after rewrites. Do not edit files.`
-
-## Repository layout
-
-```text
-polish-github-readme/
-├── README.md
-├── README.zh-CN.md
-├── LICENSE
-├── assets/readme/
-│   ├── en/                              # hero-{light,dark}.svg, pipeline-{light,dark}.svg
-│   └── zh-CN/                           # hero-{light,dark}.svg, pipeline-{light,dark}.svg
-└── skills/polish-github-readme/
-    ├── SKILL.md                         # Core 4-mode workflow & quality bar
-    ├── agents/openai.yaml               # Cross-agent metadata
-    ├── references/
-    │   ├── copywriting-craft.md         # Senior-engineer voice, anti-hype list, EN/ZH craft
-    │   ├── content-architecture.md      # Reading order, folding rules, Non-goals & comparisons
-    │   ├── palette-presets.md           # 4 dual-theme palettes & asymmetric Light/Dark color lock
-    │   ├── github-showcase-formats.md   # VHS/Freeze CLI demos, native MP4, Alerts, Mermaid & grids
-    │   ├── chrome-devtools-workflow.md  # Live fold audit, token/screenshot capture, QA loop
-    │   ├── visual-direction.md          # Project-native derivation & anti-SaaS restraint rules
-    │   ├── svg-and-media-craft.md       # 1200 viewBox math, CJK width budgeting, safe SVG rules
-    │   └── quality-rubric.md            # 100-point audit scorecard
-    └── scripts/
-        ├── run_qa.py                    # One-command static + Chrome DOM/SVG/WCAG QA & screenshots
-        ├── audit_readme.py              # Links, SVGs, video, CRLF, private-path & AI-cliché check
-        ├── theme_svg.py                 # Single-source Light -> Dark deterministic SVG deriver
-        ├── render_github_preview.py     # Dual-theme GitHub HTML (with Alerts) + 900px SVG QA stage
-        └── devtools_qa_probe.js         # Live Chrome DOM/SVG clip, overlap, font & WCAG contrast probe
-```
-
-## When to use & boundaries
-
-- **Use this skill when:** you want an open-source repo, developer tool, or bilingual project README to read like a sharp engineering spec with real visual proof and browser-verified layout.
+- **Use this skill when:** you want an open-source repo, CLI, library, or bilingual project README with clear onboarding, accurate technical prose, and browser-checked visuals.
 - **Not a fit for:** personal GitHub profile stat-card walls, auto-generated API reference sites, or marketing landing pages with heavy motion/WebGL.
-- **No invented proof:** never fabricates stars, benchmarks, users, or compatibility claims; blocks obvious local absolute paths from leaking into public READMEs.
-- **Explicit write gates:** read-only inspection precedes edits; commits, pushes, and PRs always require explicit authorization.
-- **Credits:** inspired by the MIT-licensed [`beautify-github-readme`](https://github.com/oil-oil/beautify-github-readme) visual discipline and designed to pair with [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp).
+- **Factual scope:** does not fabricate stars, benchmarks, users, or compatibility claims, and flags basic local home-path patterns before publishing.
+- **External approval gates:** commits, pushes, PRs, and GitHub `user-attachments` uploads always require separate user authorization.
+- **Credits:** visual restraint principles inspired by MIT-licensed [`beautify-github-readme`](https://github.com/oil-oil/beautify-github-readme); live capture and probing designed to work with [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp).
 
 ## License
 
