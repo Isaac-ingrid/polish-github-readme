@@ -24,36 +24,38 @@
 
 ## Quick start
 
-### 1. Run a read-only static audit first (Python 3.10+, zero dependencies)
+Install via the Skills CLI or clone into any Agent Skills-compatible client (Antigravity, Claude Code, Codex, Cursor):
 
-Safe on any repository without launching a browser. Checks local links, SVG hygiene, `<video>`/`<source>` references, CRLF line endings, obvious local home-path leaks, and AI-cliché advisories:
-
-```sh
-python skills/polish-github-readme/scripts/audit_readme.py ./README.md --strict
+```bash
+npx skills add Isaac-ingrid/polish-github-readme
+# or clone manually and copy skills/polish-github-readme/ into your client's skills directory:
+git clone https://github.com/Isaac-ingrid/polish-github-readme.git
 ```
 
-*Done when:* the command exits `0` and prints `OK: all static, SVG, link, and copy-craft checks passed.`
+### First prompts to try
 
-### 2. Optional: local browser QA and dual-theme SVG check (trusted local repos only)
-
-Requires local Chrome, Chromium, or Edge (`run_qa.py`) and Python 3.10+:
-
-```sh
-# Static audit + Light/Dark/Mobile browser probes & screenshots written outside git
-python skills/polish-github-readme/scripts/run_qa.py ./README.md --out-dir ./tmp-qa --strict
-
-# Verify Light -> Dark SVG pair has zero drift (read-only; never overwrites tracked files)
-python skills/polish-github-readme/scripts/theme_svg.py assets/readme/en/hero-light.svg assets/readme/en/hero-dark.svg --preset swiss-vermilion --check
+```text
+Use polish-github-readme in audit mode to score this README out of 100 and propose 3 concrete rewrites without editing any files.
 ```
 
-*Done when:* `theme_svg.py --check` prints `OK: hero-dark.svg matches hero-light.svg` (exit `0`), and `run_qa.py` prints `RESULT: PASS` (or `RESULT: INCONCLUSIVE` if the OS clamps headless mobile width; see [Verification and trust boundaries](#verification-and-trust-boundaries)). Delete `./tmp-qa` after inspecting the screenshots.
+```text
+Use polish-github-readme in copy mode to cut AI clichés, tighten onboarding, and leave all existing images untouched.
+```
 
-> [!IMPORTANT]
-> **Trusted repos only for browser previews:** `run_qa.py` (without `--skip-browser`) mounts local README HTML and SVG into a local Chrome document. On unfamiliar or untrusted repositories, run `audit_readme.py` or `run_qa.py --skip-browser` only.
+```text
+Use polish-github-readme to upgrade README.md: sharpen the engineering prose, add only visuals that earn their keep, and run local Light/Dark verification.
+```
 
-### 3. Install the skill for your agent host
+*Done when:* the agent confirms `polish-github-readme` is loaded, honors the selected mode's write boundary, and outputs its scorecard or QA status.
 
-Copy the full `skills/polish-github-readme/` directory into your host's skills folder so `references/` and `scripts/` stay alongside `SKILL.md`:
+**Optional: connect [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp)** (`npx -y chrome-devtools-mcp@latest` in your host's MCP config, or `npm i -g chrome-devtools-mcp` and check `chrome-devtools --help`) for live GitHub fold checks, computed CSS token inspection, and element screenshots. Without it, the skill falls back automatically to local Chrome/Edge or static checks.
+
+<details>
+<summary>Manual host paths and local script / CI verification (optional)</summary>
+
+#### Manual installation paths
+
+Copy the full `skills/polish-github-readme/` directory so `references/` and `scripts/` stay alongside `SKILL.md`:
 
 | Host | Project-level path | Global path (optional) | How to verify discovery |
 | --- | --- | --- | --- |
@@ -62,17 +64,30 @@ Copy the full `skills/polish-github-readme/` directory into your host's skills f
 | **Codex** | `.agents/skills/polish-github-readme/` | `~/.agents/skills/polish-github-readme/` | Invoke `$polish-github-readme` or inspect loaded skills |
 | **Cursor** | `.cursor/skills/polish-github-readme/` (or `.agents/skills/polish-github-readme/`) | `~/.cursor/skills/polish-github-readme/` | Check Agent Skills settings or mention `polish-github-readme` in chat |
 
-When running inside another repository, `SKILL.md` instructs the agent to resolve script paths relative to the **loaded `SKILL.md` directory** and pass the target repository's `README.md` as an explicit argument, rather than assuming scripts live in the target repo's working directory.
+When running inside another repository, `SKILL.md` instructs the agent to resolve script paths relative to the **loaded `SKILL.md` directory** and pass the target repository's `README.md` as an explicit argument.
 
-### 4. Optional: connect `chrome-devtools-mcp`
+#### Local helper scripts and regression suite (contributors / CI, Python 3.10+)
 
-For interactive live-page fold checks, computed CSS token inspection, and element screenshots, register [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) in your host's MCP configuration (command: `npx -y chrome-devtools-mcp@latest`; config format varies by host) or install the CLI (`npm i -g chrome-devtools-mcp`) and check supported flags with `chrome-devtools --help`. If absent, the workflow falls back to `run_qa.py` with local Chrome/Edge or static `audit_readme.py`.
+```sh
+# Read-only static audit (safe on any repository, zero dependencies)
+python skills/polish-github-readme/scripts/audit_readme.py ./README.md --strict
 
-### 5. Example prompts
+# Regression and negative-control test suite
+python -m unittest discover -s tests -v
 
-- **Full polish:** `Use polish-github-readme to upgrade README.md: tighten the engineering prose, add only visuals that earn their keep, and run local Light/Dark verification.`
-- **Copy only:** `Use polish-github-readme in copy mode to cut AI clichés, reorder Quick Start upfront, and leave all existing images untouched.`
-- **Read-only audit:** `Use polish-github-readme in audit mode to score this README out of 100 and propose 3 concrete rewrites without editing any files.`
+# Read-only Light -> Dark SVG zero-drift check (never overwrites tracked assets)
+python skills/polish-github-readme/scripts/theme_svg.py assets/readme/en/hero-light.svg assets/readme/en/hero-dark.svg --preset swiss-vermilion --check
+
+# Trusted local repos only: static audit + local Chrome Light/Dark/Mobile probes & screenshots
+python skills/polish-github-readme/scripts/run_qa.py ./README.md --out-dir ./tmp-qa --strict
+```
+
+*Done when:* `audit_readme.py --strict` prints `OK: all static, SVG, link, and copy-craft checks passed.`, `unittest` passes all tests, and `theme_svg.py --check` prints `OK: hero-dark.svg matches hero-light.svg`.
+
+> [!IMPORTANT]
+> **Trusted repos only for browser previews:** `run_qa.py` (without `--skip-browser`) mounts local README HTML and SVG into a local Chrome document. On unfamiliar or untrusted repositories, run `audit_readme.py` or `run_qa.py --skip-browser` only.
+
+</details>
 
 ## Four execution modes
 

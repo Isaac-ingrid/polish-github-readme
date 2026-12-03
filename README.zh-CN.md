@@ -24,34 +24,36 @@
 
 ## 快速开始
 
-### 1. 先跑一条只读静态审计（Python 3.10+，零依赖）
+通过 Skills CLI 一键安装，或克隆到任意兼容 Agent Skills 规范的客户端（Antigravity、Claude Code、Codex、Cursor）：
 
-这条命令不启动浏览器，适合在任意仓库直接运行，用来检查本地断链、SVG 规范、`<video>`/`<source>` 资源、CRLF 换行、疑似本机家目录路径泄露及 AI 腔建议项：
-
-```sh
-python skills/polish-github-readme/scripts/audit_readme.py ./README.zh-CN.md --strict
+```bash
+npx skills add Isaac-ingrid/polish-github-readme
+# 或手动克隆后将 skills/polish-github-readme/ 复制到客户端的 skills 目录：
+git clone https://github.com/Isaac-ingrid/polish-github-readme.git
 ```
 
-*完成标志：* 退出码为 `0`，末行输出 `OK: all static, SVG, link, and copy-craft checks passed.`。
+### 首次调用示例
 
-### 2. 可选：本地 Chrome 质检与双主题 SVG 零漂移校验（仅限可信本地仓库）
-
-需要本机已安装 Chrome、Chromium 或 Edge 以及 Python 3.10+：
-
-```sh
-# 串联静态审计 + 本地亮/暗/移动端浏览器探针与截屏（产物写到仓库外的临时目录）
-python skills/polish-github-readme/scripts/run_qa.py ./README.zh-CN.md --out-dir ./tmp-qa --strict
-
-# 只读校验亮色主 SVG -> 暗色派生 SVG 是否零漂移（不会覆盖已跟踪资产）
-python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/hero-light.svg assets/readme/zh-CN/hero-dark.svg --preset swiss-vermilion --check
+```text
+用 polish-github-readme 的 audit 模式按 100 分量表体检当前 README，给出 3 处具体改写示范，不要修改文件。
 ```
 
-*完成标志：* `theme_svg.py --check` 输出 `OK: hero-dark.svg matches hero-light.svg`（退出码 `0`）；`run_qa.py` 输出 `RESULT: PASS`（若操作系统限制了无头浏览器的最小窗口宽度，则返回 `RESULT: INCONCLUSIVE`，详见[验收机制与信任边界](#验收机制与信任边界)）。查看截图后删除 `./tmp-qa`。
+```text
+用 polish-github-readme 的 copy 模式去掉 AI 腔、精简上手步骤，保留现有图片不动。
+```
 
-> [!IMPORTANT]
-> **本地浏览器预览仅限可信仓库：** 不加 `--skip-browser` 运行 `run_qa.py` 时，脚本会把本地 README HTML 与 SVG 载入本地 Chrome 文档。面对陌生或不可信仓库，请只运行静态 `audit_readme.py` 或 `run_qa.py --skip-browser`。
+```text
+用 polish-github-readme 重构当前仓库的 README.md：精炼工程表达、仅补充确有价值的原生配图，并运行本地亮/暗模式验收。
+```
 
-### 3. 安装到你的 Coding Agent 宿主
+*完成标志：* Agent 确认已加载 `polish-github-readme`，遵守所选模式的写入边界，并给出审计评分或 QA 验收状态。
+
+**可选：接入 [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp)**（在宿主 MCP 配置中注册 `npx -y chrome-devtools-mcp@latest`，或全局安装 `npm i -g chrome-devtools-mcp` 并通过 `chrome-devtools --help` 查看参数），用于线上首屏体检、读取运行中应用的计算样式与抓取元素截图；未配置时会自动回退到本地 Chrome/Edge 或静态审计。
+
+<details>
+<summary>各宿主手动安装路径与本地脚本 / CI 校验（可选）</summary>
+
+#### 手动安装目录
 
 将完整的 `skills/polish-github-readme/` 目录复制到对应宿主的 skills 目录，确保 `references/` 与 `scripts/` 和 `SKILL.md` 保持同级：
 
@@ -62,17 +64,30 @@ python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/hero
 | **Codex** | `.agents/skills/polish-github-readme/` | `~/.agents/skills/polish-github-readme/` | 使用 `$polish-github-readme` 调用或检查已加载 skills |
 | **Cursor** | `.cursor/skills/polish-github-readme/`（或 `.agents/skills/polish-github-readme/`） | `~/.cursor/skills/polish-github-readme/` | 在 Agent Skills 设置中查看或在对话中提及 `polish-github-readme` |
 
-在任意目标仓库中使用本 Skill 时，`SKILL.md` 规定 Agent 从**已加载的 `SKILL.md` 所在目录**解析脚本路径，再将目标仓库的 `README.md` 作为参数传入，不假设脚本存在于当前工作目录。
+在任意目标仓库中使用本 Skill 时，`SKILL.md` 规定 Agent 从**已加载的 `SKILL.md` 所在目录**解析脚本路径，再将目标仓库的 `README.md` 作为参数传入。
 
-### 4. 可选：接入 `chrome-devtools-mcp`
+#### 验证本机辅助脚本与回归测试（贡献者 / CI，Python 3.10+）
 
-如需线上 GitHub 首屏体检、读取运行中应用的计算样式 Token 或抓取元素级实景截图，可按你的 Agent 宿主配置格式接入 [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp)（启动命令 `npx -y chrome-devtools-mcp@latest`），或安装 CLI（`npm i -g chrome-devtools-mcp`）并通过 `chrome-devtools --help` 查看当前版本支持的参数。未配置时，流程自动回退至 `run_qa.py`（本地 Chrome/Edge）或静态 `audit_readme.py`。
+```sh
+# 只读静态审计（不启动浏览器，任意仓库安全，零依赖）
+python skills/polish-github-readme/scripts/audit_readme.py ./README.zh-CN.md --strict
 
-### 5. 使用提示词示例
+# 运行全套回归与负向对照测试
+python -m unittest discover -s tests -v
 
-- **全套打磨：** `用 polish-github-readme 重构当前仓库的 README.md：精炼工程表达、仅补充确有价值的原生配图，并运行本地亮/暗模式验收。`
-- **仅改文案：** `用 polish-github-readme 的 copy 模式去掉 AI 腔、把快速开始提到前面，保留现有图片不动。`
-- **只读诊断：** `用 polish-github-readme 的 audit 模式按 100 分量表体检当前 README，给出 3 处具体改写示范，不要修改文件。`
+# 只读校验亮色主 SVG -> 暗色派生 SVG 是否零漂移（不会覆盖已跟踪资产）
+python skills/polish-github-readme/scripts/theme_svg.py assets/readme/zh-CN/hero-light.svg assets/readme/zh-CN/hero-dark.svg --preset swiss-vermilion --check
+
+# 仅限可信本地仓库：静态审计 + 本地 Chrome 亮/暗/移动端探针与截屏
+python skills/polish-github-readme/scripts/run_qa.py ./README.zh-CN.md --out-dir ./tmp-qa --strict
+```
+
+*完成标志：* `audit_readme.py --strict` 输出 `OK: all static, SVG, link, and copy-craft checks passed.`，`unittest` 全部通过，且 `theme_svg.py --check` 输出 `OK: hero-dark.svg matches hero-light.svg`。
+
+> [!IMPORTANT]
+> **本地浏览器预览仅限可信仓库：** 不加 `--skip-browser` 运行 `run_qa.py` 时，脚本会把本地 README HTML 与 SVG 载入本地 Chrome 文档。面对陌生或不可信仓库，请只运行静态 `audit_readme.py` 或 `run_qa.py --skip-browser`。
+
+</details>
 
 ## 四种执行模式
 
