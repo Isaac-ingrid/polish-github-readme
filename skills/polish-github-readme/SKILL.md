@@ -1,6 +1,6 @@
 ---
 name: polish-github-readme
-description: Polish GitHub READMEs end-to-end—combining senior-engineer copywriting and expression upgrades, clear information architecture, project-native visuals (real screenshots, pure SVG, or optional hybrid PNG/WebP), and live browser verification via chrome-devtools-mcp. Use when a user wants to rewrite, sharpen, simplify, translate/localize, audit, or visually upgrade a GitHub README, capture clean product screenshots from a running app, or verify SVG and Markdown rendering across GitHub light/dark and desktop/mobile widths.
+description: Polish GitHub READMEs end-to-end—combining senior-engineer copywriting and expression upgrades, clear information architecture, project-native visuals (real screenshots, pure SVG, or optional hybrid PNG/WebP), and live browser verification via chrome-devtools-mcp. Use when a user wants full GitHub README restructuring, visual/SVG upgrades, product screenshots, bilingual localization, or light/dark browser rendering QA. Do not use for wording-only prose polish keeping technical facts and layout unchanged (use a prose-humanizing skill such as otto-humanize) or narrow setup/API accuracy updates without visual or homepage redesign (use a technical-docs skill such as otto-docs).
 ---
 
 # Polish GitHub README
